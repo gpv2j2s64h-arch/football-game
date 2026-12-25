@@ -1,28 +1,62 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Football Game</title>
+<title>Football Game — Футбольный портал</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif}
-header{background:#172630;padding:20px;text-align:center}
-h1{color:#55ef83;margin:0;font-size:32px}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px}
-button,.btn{background:#55ef83;color:#102018;border:0;border-radius:10px;padding:12px 18px;font-weight:bold;cursor:pointer}
+body{
+ margin:0;background:#101820;color:#fff;
+ font-family:Arial,sans-serif
+}
+header{
+ background:#172630;padding:22px 12px;text-align:center
+}
+h1{color:#55ef83;margin:0;font-size:30px}
+header p{color:#c4d2da}
+nav{
+ display:flex;flex-wrap:wrap;justify-content:center;
+ gap:8px;padding:12px;background:#172630
+}
+button{
+ background:#55ef83;color:#102018;border:0;
+ border-radius:9px;padding:12px 15px;
+ font-weight:bold;cursor:pointer
+}
+button:active{opacity:.7}
 main{max-width:1000px;margin:auto;padding:16px}
-.hero{background:linear-gradient(135deg,#164c35,#142a35);padding:30px 20px;border-radius:18px}
-section{margin:20px 0}
-.card{background:#1b2b36;border:1px solid #304451;padding:16px;border-radius:14px;margin:12px 0}
-.ad{border:1px dashed #657782;text-align:center;padding:25px;color:#aab8c2;border-radius:12px}
+section{margin:18px 0}
+.hero{
+ background:linear-gradient(135deg,#164c35,#142a35);
+ padding:28px 20px;border-radius:16px
+}
+.card{
+ background:#1b2b36;border:1px solid #304451;
+ padding:16px;border-radius:13px;margin:12px 0
+}
+.ad{
+ border:1px dashed #657782;text-align:center;
+ padding:24px;color:#aab8c2;border-radius:12px;
+ margin-top:25px
+}
 footer{text-align:center;padding:25px;color:#aab8c2}
 small{color:#b4c3ce}
-img{width:32px;height:32px;object-fit:contain;vertical-align:middle}
-select{width:100%;padding:12px;background:#1b2b36;color:white;border:1px solid #657782;border-radius:10px;font-size:16px}
+select,input{
+ width:100%;padding:13px;margin:8px 0 16px;
+ background:#1b2b36;color:white;
+ border:1px solid #657782;border-radius:9px;
+ font-size:16px
+}
 table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{padding:10px 5px;text-align:left;border-bottom:1px solid #304451}
+td,th{
+ padding:10px 5px;text-align:left;
+ border-bottom:1px solid #304451
+}
+.table-wrap{overflow-x:auto}
 [hidden]{display:none!important}
+.muted{color:#aab8c2}
 </style>
 </head>
 <body>
@@ -45,141 +79,285 @@ td,th{padding:10px 5px;text-align:left;border-bottom:1px solid #304451}
 <section id="home">
 <div class="hero">
 <h2>Мир футбола</h2>
-<p>Матчи, расписание и турнирные таблицы в одном месте.</p>
-<button onclick="go('matches')">Смотреть расписание</button>
+<p>Матчи, результаты и турнирные таблицы в одном месте.</p>
+<button onclick="go('matches')">Смотреть матчи</button>
 </div>
+
 <h2>🏆 Популярные чемпионаты</h2>
-<div id="popular"></div>
+<div id="popular">Загрузка чемпионатов...</div>
 </section>
 
 <section id="matches" hidden>
-  <h2>📅 Расписание матчей</h2>
-
-  <label for="matchDate">Выбери дату:</label>
-  <input
-    type="date"
-    id="matchDate"
-    style="width:100%;padding:12px;margin:12px 0;
-    background:#1b2b36;color:white;border-radius:10px"
-  >
-
-  <label for="matchCompetition">Чемпионат:</label>
-  <select id="matchCompetition">
-    <option value="">Все чемпионаты</option>
-  </select>
-
-  <div id="matchList">Выбери дату и загрузи матчи.</div>
-
-  <button onclick="loadMatches()">Показать матчи</button>
-</section>
 <h2>📅 Расписание матчей</h2>
-<div id="matchList">Загрузка матчей...</div>
-<button onclick="loadMatches()">Обновить</button>
+
+<label for="matchDate">Выбери дату:</label>
+<input type="date" id="matchDate">
+
+<label for="matchCompetition">Чемпионат:</label>
+<select id="matchCompetition">
+<option value="">Все чемпионаты</option>
+</select>
+
+<button onclick="loadMatches()">Показать матчи</button>
+<div id="matchList" class="muted">
+Выбери дату и нажми «Показать матчи».
+</div>
 </section>
 
 <section id="leagues" hidden>
 <h2>🏆 Чемпионаты</h2>
+
+<label for="leagueSelect">Выбери чемпионат:</label>
 <select id="leagueSelect" onchange="loadStandings(this.value)">
-<option value="">Выбери чемпионат</option>
+<option value="">Загрузка чемпионатов...</option>
 </select>
+
 <div id="standings"></div>
 </section>
 
 <section id="live" hidden>
 <h2>📺 Официальные трансляции</h2>
 <div class="card">
-Ссылки на официальные трансляции будут добавлены позже.
+<p>Здесь будут размещаться ссылки на официальные источники футбольных трансляций.</p>
+<p class="muted">Раздел находится в разработке.</p>
 </div>
 </section>
 
 <section id="premium" hidden>
 <h2>⭐ Football Game Premium</h2>
 <div class="card">
-Доступ без рекламы и дополнительные функции.
-<p>Подписка скоро будет доступна.</p>
+<h3>Дополнительные возможности</h3>
+<p>Просмотр сайта без рекламы и дополнительные функции.</p>
+<p class="muted">Подписка скоро будет доступна.</p>
 </div>
 </section>
 
 <div class="ad">Место для рекламы</div>
-<footer>© Football Game</footer>
 
+<footer>© 2026 Football Game</footer>
 </main>
 
 <script>
+"use strict";
+
 const API="https://football-game-api.r6wz46hwnp-369.workers.dev";
 
+const sections=["home","matches","leagues","live","premium"];
+
+function localDate(){
+ const d=new Date();
+ const y=d.getFullYear();
+ const m=String(d.getMonth()+1).padStart(2,"0");
+ const day=String(d.getDate()).padStart(2,"0");
+ return `${y}-${m}-${day}`;
+}
+
 function go(id){
-document.querySelectorAll("main section").forEach(s=>{
-s.hidden=s.id!==id;
-});
-window.scrollTo(0,0);
-if(id==="matches") loadMatches();
+ sections.forEach(name=>{
+  document.getElementById(name).hidden=name!==id;
+ });
+
+ window.scrollTo(0,0);
+
+ if(id==="matches") loadMatches();
+ if(id==="leagues") loadLeagues();
 }
 
 async function getData(path){
-const response=await fetch(API+path);
-if(!response.ok) throw new Error("Ошибка загрузки");
-return await response.json();
+ const response=await fetch(API+path);
+
+ if(!response.ok){
+  throw new Error("Ошибка сервера: "+response.status);
+ }
+
+ return await response.json();
 }
 
 function safe(value){
-return String(value??"").replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-}[c]));
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
 }
 
-обновить.";
+function showError(element,message){
+ element.textContent=message;
+}
 
 async function loadLeagues(){
-try{
-const data=await getData("/api/competitions");
-const select=document.getElementById("leagueSelect");
-const popular=document.getElementById("popular");
-(data.competitions||[]).forEach(c=>{
-const option=document.createElement("option");
-option.value=c.code;
-option.textContent=c.area.name+" — "+c.name;
-select.appendChild(option);
-});
-popular.innerHTML=(data.competitions||[]).slice(0,5).map(c=>`
-<div class="card">
-<strong>${safe(c.name)}</strong>
-<p>${safe(c.area?.name)}</p>
-</div>`).join("");
-}catch(e){
-document.getElementById("popular").textContent="Не удалось загрузить чемпионаты.";
+ const select=document.getElementById("leagueSelect");
+ const matchSelect=document.getElementById("matchCompetition");
+ const popular=document.getElementById("popular");
+
+ if(select.dataset.loaded==="yes") return;
+
+ select.innerHTML='<option value="">Выбери чемпионат</option>';
+ matchSelect.innerHTML='<option value="">Все чемпионаты</option>';
+ popular.textContent="Загрузка чемпионатов...";
+
+ try{
+  const data=await getData("/api/competitions");
+  const competitions=data.competitions||[];
+
+  if(!competitions.length){
+   popular.textContent="Список чемпионатов пока пуст.";
+   return;
+  }
+
+  competitions.forEach(c=>{
+   const name=(c.area?.name||"")+
+    " — "+(c.name||"");
+
+   const option1=document.createElement("option");
+   option1.value=c.code||"";
+   option1.textContent=name;
+
+   const option2=option1.cloneNode(true);
+
+   if(option1.value){
+    select.appendChild(option1);
+    matchSelect.appendChild(option2);
+   }
+  });
+
+  popular.innerHTML=competitions.slice(0,6).map(c=>`
+   <div class="card">
+    <strong>${safe(c.name)}</strong>
+    <p class="muted">${safe(c.area?.name)}</p>
+   </div>
+  `).join("");
+
+  select.dataset.loaded="yes";
+
+ }catch(error){
+  popular.textContent="Не удалось загрузить чемпионаты. Попробуй обновить страницу.";
+ }
 }
+
+async function loadMatches(){
+ const el=document.getElementById("matchList");
+ const date=document.getElementById("matchDate").value;
+ const competition=document.getElementById("matchCompetition").value;
+
+ if(!date){
+  showError(el,"Сначала выбери дату.");
+  return;
+ }
+
+ el.textContent="Загружаем матчи...";
+
+ try{
+  let path="/api/matches?from="+
+   encodeURIComponent(date)+
+   "&to="+encodeURIComponent(date);
+
+  if(competition){
+   path+="&competition="+encodeURIComponent(competition);
+  }
+
+  const data=await getData(path);
+  const matches=data.matches||[];
+
+  if(!matches.length){
+   showError(el,"На выбранную дату матчей нет.");
+   return;
+  }
+
+  el.innerHTML=matches.map(m=>{
+   const home=m.score?.fullTime?.home;
+   const away=m.score?.fullTime?.away;
+
+   const score=(home??"–")+" : "+(away??"–");
+
+   const time=new Date(m.utcDate).toLocaleString("ru-RU",{
+    day:"2-digit",
+    month:"2-digit",
+    hour:"2-digit",
+    minute:"2-digit"
+   });
+
+   return `
+    <div class="card">
+     <small>${safe(m.competition?.name)}</small>
+     <h3>${safe(m.homeTeam?.name)} — ${safe(m.awayTeam?.name)}</h3>
+     <p>🕒 ${safe(time)}</p>
+     <p><strong>Счёт: ${safe(score)}</strong></p>
+     <p class="muted">Статус: ${safe(m.status)}</p>
+    </div>
+   `;
+  }).join("");
+
+ }catch(error){
+  showError(el,"Не удалось загрузить матчи. Проверь подключение и попробуй снова.");
+ }
 }
 
 async function loadStandings(code){
-const el=document.getElementById("standings");
-if(!code){el.innerHTML="";return;}
-el.textContent="Загрузка таблицы...";
-try{
-const data=await getData("/api/standings?competition="+encodeURIComponent(code));
-const table=data.standings?.find(s=>s.type==="TOTAL")?.table;
-if(!table?.length){
-el.textContent="Таблица недоступна.";
-return;
+ const el=document.getElementById("standings");
+
+ if(!code){
+  el.innerHTML="";
+  return;
+ }
+
+ el.textContent="Загрузка турнирной таблицы...";
+
+ try{
+  const data=await getData(
+   "/api/standings?competition="+encodeURIComponent(code)
+  );
+
+  const total=data.standings?.find(s=>s.type==="TOTAL");
+  const table=total?.table||[];
+
+  if(!table.length){
+   showError(el,"Турнирная таблица недоступна.");
+   return;
+  }
+
+  el.innerHTML=`
+   <div class="card">
+    <h3>${safe(data.competition?.name)}</h3>
+    <div class="table-wrap">
+     <table>
+      <thead>
+       <tr>
+        <th>№</th>
+        <th>Команда</th>
+        <th>И</th>
+        <th>В</th>
+        <th>Н</th>
+        <th>П</th>
+        <th>Очки</th>
+       </tr>
+      </thead>
+      <tbody>
+       ${table.map(t=>`
+        <tr>
+         <td>${safe(t.position)}</td>
+         <td>${safe(t.team?.name)}</td>
+         <td>${safe(t.playedGames)}</td>
+         <td>${safe(t.won)}</td>
+         <td>${safe(t.draw)}</td>
+         <td>${safe(t.lost)}</td>
+         <td><strong>${safe(t.points)}</strong></td>
+        </tr>
+       `).join("")}
+      </tbody>
+     </table>
+    </div>
+   </div>
+  `;
+
+ }catch(error){
+  showError(el,"Не удалось загрузить таблицу. Попробуй другой чемпионат.");
+ }
 }
-el.innerHTML=`
-<div class="card">
-<h3>${safe(data.competition?.name)}</h3>
-<table>
-<tr><th>№</th><th>Команда</th><th>И</th><th>Очки</th></tr>
-${table.map(t=>`
-<tr>
-<td>${safe(t.position)}</td>
-<td>${safe(t.team?.name)}</td>
-<td>${safe(t.playedGames)}</td>
-<td><strong>${safe(t.points)}</strong></td>
-</tr>`).join("")}
-</table>
-</div>`;
-}catch(e){
-el.textContent="Таблица недоступна. Попробуй другой чемпионат.";
-}
-}
+
+document.getElementById("matchDate").value=localDate();
 
 loadLeagues();
 </script>
