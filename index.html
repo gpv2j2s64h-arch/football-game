@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Football Game</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif}
+header{background:#172630;padding:20px;text-align:center}
+h1{color:#55ef83;margin:0;font-size:32px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px}
+button,.btn{background:#55ef83;color:#102018;border:0;border-radius:10px;padding:12px 18px;font-weight:bold;cursor:pointer;text-decoration:none}
+main{max-width:1000px;margin:auto;padding:16px}
+.hero{background:linear-gradient(135deg,#164c35,#142a35);padding:30px 20px;border-radius:18px}
+section{margin:20px 0}
+.card{background:#1b2b36;border:1px solid #304451;padding:20px;border-radius:14px;margin:12px 0}
+.ad{border:1px dashed #657782;text-align:center;padding:25px;color:#aab8c2;border-radius:12px}
+footer{text-align:center;padding:25px;color:#aab8c2}
+a{color:#55ef83}
+small{color:#b4c3ce}
+</style>
+</head>
+<body>
+<header>
+<h1>⚽ Football Game</h1>
+<p>Твой футбольный портал</p>
+</header>
+<nav>
+<button onclick="go('home')">Главная</button>
+<button onclick="go('matches')">Матчи</button>
+<button onclick="go('live')">Трансляции</button>
+<button onclick="go('premium')">Premium</button>
+</nav>
+<main>
+<section id="home">
+<div class="hero">
+<h2>Мир футбола</h2>
+<p>Матчи, расписание и официальные трансляции в одном месте.</p>
+<button onclick="go('matches')">Смотреть расписание</button>
+</div>
+</section>
+<section id="matches" hidden>
+<h2>📅 Расписание матчей</h2>
+<div class="card">
+<p>Расписание скоро появится.</p>
+<small>Подключение футбольной базы данных запланировано.</small>
+</div>
+</section>
+<section id="live" hidden>
+<h2>📺 Официальные трансляции</h2>
+<div class="card">
+<p>Здесь появятся ссылки на официальные спортивные сервисы.</p>
+</div>
+</section>
+<section id="premium" hidden>
+<h2>⭐ Football Game Premium</h2>
+<div class="card">
+<p>Доступ без рекламы и дополнительные функции.</p>
+<small>Подписка скоро будет доступна.</small>
+</div>
+</section>
+<section class="ad">
+Место для рекламы
+</section>
+<footer>
+© Football Game
+</footer>
+</main>
+<script>
+function go(id){
+document.querySelectorAll('main section[id]').forEach(s=>{
+s.hidden=s.id!==id;
+});
+window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
