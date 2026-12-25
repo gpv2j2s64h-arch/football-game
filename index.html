@@ -193,6 +193,13 @@ const option=document.createElement("option");
 option.value=c.code;
 option.textContent=c.area.name+" — "+c.name;
 select.appendChild(option);
+});const matchSelect=document.getElementById("matchCompetition");
+
+(data.competitions||[]).forEach(c=>{
+  const option=document.createElement("option");
+  option.value=c.code;
+  option.textContent=c.area.name+" — "+c.name;
+  matchSelect.appendChild(option);
 });
 popular.innerHTML=(data.competitions||[]).slice(0,5).map(c=>`
 <div class="card">
