@@ -129,6 +129,40 @@ return String(value??"").replace(/[&<>"']/g,c=>({
 }
 
 async function loadMatches(){
+  const el=document.getElementById("matchList");
+  const date=document.getElementById("matchDate").value;
+  const competition=document.getElementById("matchCompetition").value;
+
+  el.textContent="Загрузка матчей...";
+
+  try{
+    let path="/api/matches?from="+encodeURIComponent(date)+"&to="+encodeURIComponent(date);
+
+    if(competition){
+      path+="&competition="+encodeURIComponent(competition);
+    }
+
+    const data=await getData(path);
+
+    if(!data.matches?.length){
+      el.textContent="На эту дату матчей нет.";
+      return;
+    }
+
+    el.innerHTML=data.matches.map(m=>`
+      <div class="card">
+        <small>${safe(m.competition?.name)}</small>
+        <h3>${safe(m.homeTeam?.name)} — ${safe(m.awayTeam?.name)}</h3>
+        <p>${safe(new Date(m.utcDate).toLocaleString("ru-RU"))}</p>
+        <p>Статус: ${safe(m.status)}</p>
+        <p>Счёт: ${safe(m.score?.fullTime?.home??"–")} : ${safe(m.score?.fullTime?.away??"–")}</p>
+      </div>
+    `).join("");
+
+  }catch(e){
+    el.textContent="Ошибка загрузки. Попробуй ещё раз.";
+  }
+}
 const el=document.getElementById("matchList");
 el.textContent="Загрузка матчей...";
 try{
