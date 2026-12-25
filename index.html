@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -11,70 +10,179 @@ body{margin:0;background:#101820;color:white;font-family:Arial,sans-serif}
 header{background:#172630;padding:20px;text-align:center}
 h1{color:#55ef83;margin:0;font-size:32px}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px}
-button,.btn{background:#55ef83;color:#102018;border:0;border-radius:10px;padding:12px 18px;font-weight:bold;cursor:pointer;text-decoration:none}
+button,.btn{background:#55ef83;color:#102018;border:0;border-radius:10px;padding:12px 18px;font-weight:bold;cursor:pointer}
 main{max-width:1000px;margin:auto;padding:16px}
 .hero{background:linear-gradient(135deg,#164c35,#142a35);padding:30px 20px;border-radius:18px}
 section{margin:20px 0}
-.card{background:#1b2b36;border:1px solid #304451;padding:20px;border-radius:14px;margin:12px 0}
+.card{background:#1b2b36;border:1px solid #304451;padding:16px;border-radius:14px;margin:12px 0}
 .ad{border:1px dashed #657782;text-align:center;padding:25px;color:#aab8c2;border-radius:12px}
 footer{text-align:center;padding:25px;color:#aab8c2}
-a{color:#55ef83}
 small{color:#b4c3ce}
+img{width:32px;height:32px;object-fit:contain;vertical-align:middle}
+select{width:100%;padding:12px;background:#1b2b36;color:white;border:1px solid #657782;border-radius:10px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:10px 5px;text-align:left;border-bottom:1px solid #304451}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
+
 <header>
 <h1>⚽ Football Game</h1>
 <p>Твой футбольный портал</p>
 </header>
+
 <nav>
 <button onclick="go('home')">Главная</button>
 <button onclick="go('matches')">Матчи</button>
+<button onclick="go('leagues')">Чемпионаты</button>
 <button onclick="go('live')">Трансляции</button>
 <button onclick="go('premium')">Premium</button>
 </nav>
+
 <main>
+
 <section id="home">
 <div class="hero">
 <h2>Мир футбола</h2>
-<p>Матчи, расписание и официальные трансляции в одном месте.</p>
+<p>Матчи, расписание и турнирные таблицы в одном месте.</p>
 <button onclick="go('matches')">Смотреть расписание</button>
 </div>
+<h2>🏆 Популярные чемпионаты</h2>
+<div id="popular"></div>
 </section>
+
 <section id="matches" hidden>
 <h2>📅 Расписание матчей</h2>
-<div class="card">
-<p>Расписание скоро появится.</p>
-<small>Подключение футбольной базы данных запланировано.</small>
-</div>
+<div id="matchList">Загрузка матчей...</div>
+<button onclick="loadMatches()">Обновить</button>
 </section>
+
+<section id="leagues" hidden>
+<h2>🏆 Чемпионаты</h2>
+<select id="leagueSelect" onchange="loadStandings(this.value)">
+<option value="">Выбери чемпионат</option>
+</select>
+<div id="standings"></div>
+</section>
+
 <section id="live" hidden>
 <h2>📺 Официальные трансляции</h2>
 <div class="card">
-<p>Здесь появятся ссылки на официальные спортивные сервисы.</p>
+Ссылки на официальные трансляции будут добавлены позже.
 </div>
 </section>
+
 <section id="premium" hidden>
 <h2>⭐ Football Game Premium</h2>
 <div class="card">
-<p>Доступ без рекламы и дополнительные функции.</p>
-<small>Подписка скоро будет доступна.</small>
+Доступ без рекламы и дополнительные функции.
+<p>Подписка скоро будет доступна.</p>
 </div>
 </section>
-<section class="ad">
-Место для рекламы
-</section>
-<footer>
-© Football Game
-</footer>
+
+<div class="ad">Место для рекламы</div>
+<footer>© Football Game</footer>
+
 </main>
+
 <script>
+const API="https://football-game-api.r6wz46hwnp-369.workers.dev";
+
 function go(id){
-document.querySelectorAll('main section[id]').forEach(s=>{
+document.querySelectorAll("main section").forEach(s=>{
 s.hidden=s.id!==id;
 });
 window.scrollTo(0,0);
+if(id==="matches") loadMatches();
 }
+
+async function getData(path){
+const response=await fetch(API+path);
+if(!response.ok) throw new Error("Ошибка загрузки");
+return await response.json();
+}
+
+function safe(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
+
+async function loadMatches(){
+const el=document.getElementById("matchList");
+el.textContent="Загрузка матчей...";
+try{
+const data=await getData("/api/matches");
+if(!data.matches?.length){
+el.textContent="На выбранные даты матчей нет.";
+return;
+}
+el.innerHTML=data.matches.map(m=>`
+<div class="card">
+<small>${safe(m.competition?.name)}</small>
+<h3>${safe(m.homeTeam?.name)} — ${safe(m.awayTeam?.name)}</h3>
+<p>${safe(new Date(m.utcDate).toLocaleString("ru-RU"))}</p>
+<p>Счёт: ${safe(m.score?.fullTime?.home??"–")} : ${safe(m.score?.fullTime?.away??"–")}</p>
+</div>`).join("");
+}catch(e){
+el.textContent="Не удалось загрузить матчи. Попробуй обновить.";
+}
+}
+
+async function loadLeagues(){
+try{
+const data=await getData("/api/competitions");
+const select=document.getElementById("leagueSelect");
+const popular=document.getElementById("popular");
+(data.competitions||[]).forEach(c=>{
+const option=document.createElement("option");
+option.value=c.code;
+option.textContent=c.area.name+" — "+c.name;
+select.appendChild(option);
+});
+popular.innerHTML=(data.competitions||[]).slice(0,5).map(c=>`
+<div class="card">
+<strong>${safe(c.name)}</strong>
+<p>${safe(c.area?.name)}</p>
+</div>`).join("");
+}catch(e){
+document.getElementById("popular").textContent="Не удалось загрузить чемпионаты.";
+}
+}
+
+async function loadStandings(code){
+const el=document.getElementById("standings");
+if(!code){el.innerHTML="";return;}
+el.textContent="Загрузка таблицы...";
+try{
+const data=await getData("/api/standings?competition="+encodeURIComponent(code));
+const table=data.standings?.find(s=>s.type==="TOTAL")?.table;
+if(!table?.length){
+el.textContent="Таблица недоступна.";
+return;
+}
+el.innerHTML=`
+<div class="card">
+<h3>${safe(data.competition?.name)}</h3>
+<table>
+<tr><th>№</th><th>Команда</th><th>И</th><th>Очки</th></tr>
+${table.map(t=>`
+<tr>
+<td>${safe(t.position)}</td>
+<td>${safe(t.team?.name)}</td>
+<td>${safe(t.playedGames)}</td>
+<td><strong>${safe(t.points)}</strong></td>
+</tr>`).join("")}
+</table>
+</div>`;
+}catch(e){
+el.textContent="Таблица недоступна. Попробуй другой чемпионат.";
+}
+}
+
+loadLeagues();
 </script>
+
 </body>
 </html>
