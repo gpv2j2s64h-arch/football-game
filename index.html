@@ -53,6 +53,25 @@ td,th{padding:10px 5px;text-align:left;border-bottom:1px solid #304451}
 </section>
 
 <section id="matches" hidden>
+  <h2>📅 Расписание матчей</h2>
+
+  <label for="matchDate">Выбери дату:</label>
+  <input
+    type="date"
+    id="matchDate"
+    style="width:100%;padding:12px;margin:12px 0;
+    background:#1b2b36;color:white;border-radius:10px"
+  >
+
+  <label for="matchCompetition">Чемпионат:</label>
+  <select id="matchCompetition">
+    <option value="">Все чемпионаты</option>
+  </select>
+
+  <div id="matchList">Выбери дату и загрузи матчи.</div>
+
+  <button onclick="loadMatches()">Показать матчи</button>
+</section>
 <h2>📅 Расписание матчей</h2>
 <div id="matchList">Загрузка матчей...</div>
 <button onclick="loadMatches()">Обновить</button>
