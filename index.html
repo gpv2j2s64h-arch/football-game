@@ -84,12 +84,18 @@ nav{position:relative}nav button[aria-current="page"]{outline:2px solid white}
 <button onclick="go('matches')">Смотреть матчи</button>
 </div>
 <div class="card">
-<h2>⚽ Пенальти — мини-игра</h2>
-<p>Выбери угол ворот и попробуй забить гол!</p>
-<div class="game-field"><div class="game-goal">🥅</div>
-<div class="actions" style="justify-content:center"><button onclick="kick(0)">← Левый</button><button onclick="kick(1)">↑ Центр</button><button onclick="kick(2)">Правый →</button></div>
-<p id="gameResult" aria-live="polite">Готов к удару?</p><p id="gameScore">Голы: 0 / 0</p>
-<button onclick="resetGame()">Начать заново</button></div></div>
+<h2>⚽ Football Runner</h2>
+<p>Прыгай через препятствия, собирай мячи и доберись до ворот!</p>
+<p id="gameHud">Уровень 1 · Мячи: 0</p>
+<canvas id="pitchGame" width="800" height="360" aria-label="Футбольная игра с препятствиями" style="width:100%;height:auto;border-radius:12px;display:block"></canvas>
+<p id="gameMsg" aria-live="polite">Нажми «Играть».</p>
+<div class="actions"><button id="gameStart">Играть</button><button id="gameReset">Сброс</button></div>
+<div class="actions" style="margin-top:12px;touch-action:none">
+<button data-move="left" style="touch-action:none">◀ Влево</button>
+<button data-move="right" style="touch-action:none">▶ Вправо</button>
+<button data-move="jump" style="touch-action:none">⬆ Прыжок</button></div>
+<p class="muted">На телефоне удерживай стрелки и нажимай прыжок. На компьютере — стрелки и пробел.</p>
+</div>
 <h2>🏆 Популярные чемпионаты</h2>
 <div id="popular">Загрузка чемпионатов...</div>
 </section>
@@ -476,5 +482,6 @@ setInterval(()=>{if(!$("matches").hidden && !document.hidden) loadMatches();},60
 document.addEventListener("visibilitychange",()=>{if(!document.hidden && !$("matches").hidden) loadMatches();});
 </script>
 
+<script src="football-runner.js"></script>
 </body>
 </html>
