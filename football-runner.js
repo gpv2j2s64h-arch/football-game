@@ -2,20 +2,20 @@
 let keys={},p,coins,blocks,score,level,cam,state='ready',last=0,won=false;
 const ground=300;let enemies=[],lives=3,hero='#ec4747',shield=0,bonus=[];
 function reset(){p={x:35,y:240,w:30,h:42,vy:0,ground:false};score=0;level=1;lives=3;shield=0;setup();state='ready';hud();draw();}
-function setup(){cam=0;p.x=35;p.y=240;p.vy=0;keys={};enemies=[430,700,1100,1500].map((x,i)=>({x,base:x,dir:1,phase:i}));bonus=[{x:650,y:265,taken:false},{x:1200,y:265,taken:false}];coins=[170,245,380,480,620,740,880,1010,1150,1300,1450,1580].map((x,i)=>({x,y:i%3===0?215:255,taken:false}));blocks=[{x:310,y:260,w:48,h:40},{x:540,y:230,w:95,h:18},{x:800,y:255,w:55,h:45},{x:970,y:225,w:100,h:18},{x:1240,y:255,w:55,h:45},{x:1400,y:225,w:95,h:18}];}
-function hud(){document.getElementById('gameHud').textContent='Уровень '+level+' · Мячи: '+score+' · Жизни: '+lives;}
+function setup(){cam=0;p.x=35;p.y=240;p.vy=0;keys={};const enemySpots=[390,600,820,1040,1260,1480];if(level>=3)enemySpots.push(520,930,1370);if(level>=5)enemySpots.push(720,1160);enemies=enemySpots.map((x,i)=>({x,base:x,dir:i%2?-1:1,phase:i}));bonus=[{x:650,y:265,taken:false},{x:1200,y:265,taken:false}];coins=[170,245,380,480,620,740,880,1010,1150,1300,1450,1580].map((x,i)=>({x,y:i%3===0?215:255,taken:false}));blocks=[{x:250,y:260,w:48,h:40},{x:310,y:260,w:48,h:40},{x:540,y:230,w:95,h:18},{x:680,y:255,w:55,h:45},{x:800,y:255,w:55,h:45},{x:970,y:225,w:100,h:18},{x:1110,y:255,w:55,h:45},{x:1240,y:255,w:55,h:45},{x:1400,y:225,w:95,h:18},{x:1540,y:255,w:55,h:45}];}
+function hud(){document.getElementById('gameHud').textContent='Уровень '+level+' · Мячи: '+score+' · Жизни: '+lives+' · Сложность: '+(level<=2?'Средняя':level<=4?'Высокая':'Эксперт');}
 function msg(t){document.getElementById('gameMsg').textContent=t;}
 function start(){if(state==='win'){level++;score=0;lives=3;shield=0;setup();}else if(state==='lost'){reset();}state='play';msg('Беги к воротам!');hud();}
 function jump(){if(state==='play'&&p.ground){p.vy=-11;p.ground=false;}}
-function update(dt){let speed=3.6+Math.min(level-1,4)*.35;let dx=((keys.right?1:0)-(keys.left?1:0))*speed*dt;
+function update(dt){let speed=3.6+Math.min(level-1,7)*.22;let dx=((keys.right?1:0)-(keys.left?1:0))*speed*dt;
 p.x=Math.max(0,Math.min(1710,p.x+dx));for(const b of blocks){if(p.x<b.x+b.w&&p.x+p.w>b.x&&p.y<b.y+b.h&&p.y+p.h>b.y){if(dx>0)p.x=b.x-p.w;else if(dx<0)p.x=b.x+b.w;}}
-let old=p.y;p.vy+=.48*dt;p.y+=p.vy*dt;p.ground=false;
+let old=p.y;p.vy+=.54*dt;p.y+=p.vy*dt;p.ground=false;
 for(const b of blocks){if(p.x<b.x+b.w&&p.x+p.w>b.x){if(old+p.h<=b.y&&p.y+p.h>=b.y&&p.vy>=0){p.y=b.y-p.h;p.vy=0;p.ground=true;}else if(old>=b.y+b.h&&p.y<=b.y+b.h&&p.vy<0){p.y=b.y+b.h;p.vy=0;}}}
 if(p.y+p.h>=ground){p.y=ground-p.h;p.vy=0;p.ground=true;}
 for(const b of coins){if(!b.taken&&Math.abs(p.x+15-b.x)<25&&Math.abs(p.y+21-b.y)<28){b.taken=true;score++;hud();}}
 shield=Math.max(0,shield-dt);
 for(const b of bonus){if(!b.taken&&Math.abs(p.x+15-b.x)<25&&Math.abs(p.y+21-b.y)<28){b.taken=true;shield=360;msg('Щит активирован!');}}
-for(const e of enemies){e.x+=e.dir*(1.1+Math.min(level,5)*.15)*dt;if(e.x>e.base+35||e.x<e.base-35)e.dir*=-1;
+for(const e of enemies){e.x+=e.dir*(1.55+Math.min(level-1,8)*.32)*dt;const patrol=38+Math.min(level-1,8)*5;if(e.x>e.base+patrol||e.x<e.base-patrol)e.dir*=-1;
 if(p.x<e.x+27&&p.x+p.w>e.x&&p.y<ground&&p.y+p.h>ground-28){
 if(shield>0){e.x=e.base+10000;continue;}
 if(p.vy>0&&old+p.h<=ground-18){e.x=e.base+10000;p.vy=-7;score++;hud();continue;}
