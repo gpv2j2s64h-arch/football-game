@@ -53,6 +53,120 @@ nav{position:relative}nav button[aria-current="page"]{outline:2px solid white}
 .hero{background:linear-gradient(120deg,#145b39,#142a35 70%);border:1px solid #39815a}
 .game-field{background:repeating-linear-gradient(90deg,#176238 0 12.5%,#1c7041 12.5% 25%);border:2px solid #9ed5a9;border-radius:12px;padding:20px;text-align:center}
 .game-goal{border:3px solid white;border-bottom:0;border-radius:8px 8px 0 0;padding:16px;margin:12px auto;max-width:320px}
+
+/* Обновлённая визуальная тема Football Game */
+:root{
+ --bg:#08131d;--surface:#102230;--surface-2:#152c3b;--line:#294454;
+ --text:#f2f7f8;--muted:#a9bdc8;--accent:#70f0a2;--accent-2:#39c982;
+ --glow:rgba(78,225,143,.16);
+}
+html{scroll-behavior:smooth}
+body{
+ background:radial-gradient(ellipse at 50% -18%,#1b4650 0%,transparent 48%),var(--bg);
+ color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+ font-size:16px;line-height:1.6;letter-spacing:.01em
+}
+header{
+ padding:34px 16px 27px;text-align:center;
+ background:linear-gradient(135deg,rgba(17,48,61,.96),rgba(8,24,35,.96));
+ border-bottom:1px solid rgba(112,240,162,.2)
+}
+h1{color:var(--accent);font-size:clamp(30px,5vw,42px);font-weight:850;letter-spacing:-.04em;text-shadow:0 5px 25px rgba(80,230,150,.13)}
+header p{color:#c0d3dc;margin:7px 0 0;font-size:15px}
+h2,h3{color:#f3f8fa;letter-spacing:-.025em;line-height:1.25}
+h2{font-size:clamp(22px,3vw,28px);margin:12px 0}
+h3{font-size:19px}
+main{max-width:1080px;padding:22px 18px 34px}
+section{margin:24px 0 34px}
+.hero{
+ padding:clamp(25px,5vw,42px);border-radius:22px;
+ background:linear-gradient(125deg,#174d3d 0%,#123b3b 48%,#142b3c 100%);
+ border:1px solid rgba(112,240,162,.28);
+ box-shadow:0 18px 48px rgba(0,0,0,.2)
+}
+.hero h2{font-size:clamp(28px,4vw,36px);color:#fff}
+.hero p{color:#d2e8df;max-width:620px}
+.card{
+ background:linear-gradient(145deg,rgba(21,44,59,.98),rgba(14,32,45,.98));
+ border:1px solid var(--line);padding:20px;border-radius:18px;margin:14px 0;
+ box-shadow:0 10px 28px rgba(0,0,0,.14)
+}
+button{
+ background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#082017;
+ border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 18px;
+ font:700 14px/1.2 inherit;letter-spacing:.01em;cursor:pointer;
+ box-shadow:0 5px 16px rgba(57,201,130,.13);transition:transform .18s ease,filter .18s ease,box-shadow .18s ease
+}
+button:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 8px 22px rgba(57,201,130,.2)}
+button:active{transform:translateY(0)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a8ffd0;outline-offset:3px}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+nav{
+ display:flex;flex-wrap:wrap;justify-content:center;gap:9px;padding:13px 16px;
+ background:rgba(9,25,36,.94);border-bottom:1px solid var(--line);
+ backdrop-filter:blur(12px)
+}
+nav button,.menu-toggle{
+ background:#183344;color:#e5f1f5;border:1px solid #315163;box-shadow:none;
+ padding:11px 15px;border-radius:11px
+}
+nav button:hover,.menu-toggle:hover{background:#23485a;border-color:#4c7a8d}
+nav button[aria-current="page"]{outline:2px solid var(--accent);background:#1b493b;color:#dffff0}
+.menu-toggle{display:block;margin:10px auto}
+a{color:#8ee8ff;text-decoration:none;text-underline-offset:3px}
+a:hover{color:#c5f5ff;text-decoration:underline}
+small,.muted,footer{color:var(--muted)}
+label{display:block;color:#dce9ee;font-size:14px;font-weight:650;margin-top:8px}
+select,input{
+ width:100%;padding:13px 14px;margin:8px 0 16px;background:#0d202d;color:var(--text);
+ border:1px solid #365466;border-radius:11px;font:inherit
+}
+select:focus,input:focus{border-color:var(--accent)}
+.table-wrap{overflow-x:auto;border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:12px 9px;text-align:left;border-bottom:1px solid var(--line)}
+th{color:#c5d8df;background:#183344;font-weight:700}
+td{color:#e5eef1}
+tr:hover td{background:rgba(112,240,162,.045)}
+.ad{border:1px dashed #466273;text-align:center;padding:24px;color:var(--muted);border-radius:14px;margin-top:28px;background:rgba(14,32,45,.45)}
+footer{text-align:center;padding:28px 12px;border-top:1px solid rgba(41,68,84,.6);font-size:13px}
+.match-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.team{display:flex;align-items:center;gap:10px;margin:12px 0;color:#f1f7f8}
+.crest{width:36px;height:36px;object-fit:contain}
+.score{font-size:25px;color:var(--accent);font-weight:850;letter-spacing:.03em}
+.status{color:var(--accent);font-weight:650}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.match-card{padding:17px}
+.match-card .team{margin:7px 0}
+.match-card .crest{width:29px;height:29px}
+.match-card .score{font-size:22px}
+.match-card p{margin:8px 0}
+.match-card button{padding:10px 13px}
+.match-card[data-status="IN_PLAY"],.match-card[data-status="PAUSED"]{
+ border:1px solid rgba(112,240,162,.65);background:linear-gradient(145deg,#173e35,#102b30)
+}
+.live-badge{display:inline-block;background:var(--accent);color:#082017;border-radius:30px;padding:4px 10px;font-size:11px;font-weight:850;letter-spacing:.04em}
+.countdown{font-size:13px;color:#b8e9ca}
+.actions button{min-height:42px}
+.game-field{background:repeating-linear-gradient(90deg,#176238 0 12.5%,#1c7041 12.5% 25%);border:2px solid #9ed5a9;border-radius:12px;padding:20px;text-align:center}
+.game-goal{border:3px solid white;border-bottom:0;border-radius:8px 8px 0 0;padding:16px;margin:12px auto;max-width:320px}
+#pitchGame{border:1px solid rgba(112,240,162,.35);box-shadow:0 10px 30px rgba(0,0,0,.22)}
+#gameHud{color:var(--accent);font-weight:750}
+#gameMsg{color:#d6e8ed}
+[hidden]{display:none!important}
+@media(min-width:700px){#matchList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#matchList>p{grid-column:1/-1}.match-card{margin:0}}
+@media(max-width:650px){
+ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px}
+ nav button{padding:11px 7px;font-size:13px}
+ nav[hidden]{display:none!important}
+ .menu-toggle{margin:10px auto}
+ main{padding:12px}
+ .card{padding:16px;border-radius:15px}
+ .hero{border-radius:17px}
+ .actions button{flex:1}
+}
+@media(max-width:380px){nav{grid-template-columns:1fr 1fr}.actions{gap:7px}.actions button{padding:10px 8px;font-size:13px}}
+
 </style>
 </head>
 <body>
