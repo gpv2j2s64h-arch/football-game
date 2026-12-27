@@ -167,13 +167,58 @@ footer{text-align:center;padding:28px 12px;border-top:1px solid rgba(41,68,84,.6
 }
 @media(max-width:380px){nav{grid-template-columns:1fr 1fr}.actions{gap:7px}.actions button{padding:10px 8px;font-size:13px}}
 
+
+/* Футбольная шапка и фиксированная форма игрока */
+.site-header{
+ position:relative;isolation:isolate;overflow:hidden;padding:38px 16px 27px;
+ background:linear-gradient(115deg,#0b202b 0%,#123b3b 48%,#0a1c2a 100%);
+ border-bottom:1px solid rgba(112,240,162,.35)
+}
+.site-header:before{
+ content:"";position:absolute;z-index:-1;inset:0;
+ background:repeating-linear-gradient(105deg,transparent 0 78px,rgba(255,255,255,.025) 79px 80px);
+}
+.site-header:after{
+ content:"";position:absolute;z-index:-1;left:50%;bottom:-90px;transform:translateX(-50%);
+ width:min(780px,90vw);height:170px;border:1px solid rgba(146,255,192,.16);
+ border-radius:50% 50% 0 0;box-shadow:0 0 0 22px rgba(146,255,192,.025),0 0 0 44px rgba(146,255,192,.02)
+}
+.stadium-lights{
+ position:absolute;z-index:-1;top:14px;left:50%;transform:translateX(-50%);
+ width:min(760px,88vw);height:10px;opacity:.65;
+ background:radial-gradient(ellipse at 10% 50%,#d9ffe7 0 2px,transparent 4px),
+ radial-gradient(ellipse at 25% 50%,#d9ffe7 0 2px,transparent 4px),
+ radial-gradient(ellipse at 40% 50%,#d9ffe7 0 2px,transparent 4px),
+ radial-gradient(ellipse at 55% 50%,#d9ffe7 0 2px,transparent 4px),
+ radial-gradient(ellipse at 70% 50%,#d9ffe7 0 2px,transparent 4px),
+ radial-gradient(ellipse at 85% 50%,#d9ffe7 0 2px,transparent 4px);
+}
+.brand-lockup{display:flex;align-items:center;justify-content:center;gap:15px}
+.brand-mark{
+ display:grid;place-items:center;width:62px;height:62px;border-radius:19px;
+ color:#092017;font-size:34px;background:linear-gradient(145deg,#9bffc0,#39c982);
+ box-shadow:0 8px 30px rgba(57,201,130,.26);border:1px solid rgba(255,255,255,.45)
+}
+.brand-copy{text-align:left}
+.brand-copy h1{margin:0;color:#a0ffc1;font-size:clamp(30px,5vw,43px);font-weight:900;letter-spacing:-.05em}
+.brand-copy p{margin:3px 0 0;color:#d0e3e7;font-size:14px}
+.header-tagline{margin-top:20px;color:#a9c8c9;font-size:10px;font-weight:800;letter-spacing:.24em}
+.header-tagline span{color:#75f0a4;padding:0 7px}
+.kit-note{display:flex;align-items:center;gap:9px;color:#c5d8df;font-size:13px;font-weight:650}
+.kit-swatch{display:inline-block;width:13px;height:13px;border-radius:50%;background:#e34d4d;box-shadow:0 0 0 3px rgba(227,77,77,.18)}
+@media(max-width:480px){.site-header{padding:32px 12px 23px}.brand-mark{width:52px;height:52px;font-size:29px;border-radius:16px}.header-tagline{font-size:9px;letter-spacing:.16em}}
+
 </style>
 </head>
 <body>
 
-<header>
-<h1>⚽ Football Game</h1>
-<p>Твой футбольный портал</p>
+<header class="site-header">
+<div class="stadium-lights" aria-hidden="true"></div>
+<div class="brand-lockup">
+ <div class="brand-mark" aria-hidden="true">⚽</div>
+ <div class="brand-copy"><h1>Football Game</h1><p>Твой футбольный портал</p></div>
+</div>
+<div class="header-tagline">МАТЧИ <span>•</span> РЕЗУЛЬТАТЫ <span>•</span> ЭМОЦИИ</div>
 </header>
 
 <button class="menu-toggle" id="menuToggle" aria-expanded="true" aria-controls="siteMenu" onclick="toggleMenu()">☰ Меню</button>
@@ -199,8 +244,8 @@ footer{text-align:center;padding:28px 12px;border-top:1px solid rgba(41,68,84,.6
 </div>
 <div class="card">
 <h2>⚽ Football Runner</h2>
-<p>Выбирай цвет формы. Перепрыгивай через ящики и острые шипы, уворачивайся от быстрых соперников и собирай мячи со щитами. С каждым уровнем испытания сложнее!</p>
-<label for="heroSelect">Цвет формы игрока</label><select id="heroSelect"><option value="#ec4747">Красная</option><option value="#287ce8">Синяя</option><option value="#f0c431">Жёлтая</option><option value="#45bb76">Зелёная</option></select>
+<p>Перепрыгивай через ящики и острые шипы, уворачивайся от соперников и собирай мячи со щитами. Каждый новый уровень становится сложнее!</p>
+<p class="kit-note"><span class="kit-swatch"></span> Форма игрока — красная</p>
 <p id="gameHud">Уровень 1 · Мячи: 0</p>
 <canvas id="pitchGame" width="800" height="360" aria-label="Футбольная игра с препятствиями" style="width:100%;height:auto;border-radius:12px;display:block"></canvas>
 <p id="gameMsg" aria-live="polite">Нажми «Играть».</p>
@@ -597,6 +642,6 @@ setInterval(()=>{if(!$("matches").hidden && !document.hidden) loadMatches();},60
 document.addEventListener("visibilitychange",()=>{if(!document.hidden && !$("matches").hidden) loadMatches();});
 </script>
 
-<script src="football-runner.js"></script>
+<script src="football-runner.js?v=4"></script>
 </body>
 </html>
