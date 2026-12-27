@@ -208,6 +208,65 @@ footer{text-align:center;padding:28px 12px;border-top:1px solid rgba(41,68,84,.6
 .kit-swatch{display:inline-block;width:13px;height:13px;border-radius:50%;background:#e34d4d;box-shadow:0 0 0 3px rgba(227,77,77,.18)}
 @media(max-width:480px){.site-header{padding:32px 12px 23px}.brand-mark{width:52px;height:52px;font-size:29px;border-radius:16px}.header-tagline{font-size:9px;letter-spacing:.16em}}
 
+
+/* Финальная графическая полировка: стадионная атмосфера и единая иерархия */
+body{
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(55,150,112,.16),transparent 38%),
+  linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px),
+  var(--bg);
+ background-size:auto,34px 34px,34px 34px,auto;
+}
+.site-header{padding-top:46px;padding-bottom:34px}
+.brand-mark{position:relative;overflow:hidden}
+.brand-mark:after{
+ content:"";position:absolute;inset:-45%;
+ background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 48%,transparent 60%);
+ transform:translateX(-70%);animation:brandShine 7s ease-in-out infinite;
+}
+@keyframes brandShine{0%,72%,100%{transform:translateX(-70%)}86%{transform:translateX(70%)}}
+main{max-width:1160px}
+section>h2{
+ display:flex;align-items:center;gap:12px;margin:30px 0 16px;
+}
+section>h2:after{
+ content:"";height:1px;flex:1;
+ background:linear-gradient(90deg,rgba(112,240,162,.42),transparent);
+}
+.hero{position:relative;overflow:hidden;min-height:210px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.hero:after{
+ content:"⚽";position:absolute;right:5%;top:50%;transform:translateY(-50%) rotate(-16deg);
+ font-size:clamp(100px,18vw,190px);line-height:1;color:rgba(222,255,235,.075);
+ filter:drop-shadow(0 10px 24px rgba(0,0,0,.2));pointer-events:none;
+}
+.hero>*{position:relative;z-index:1}
+.hero button{margin-top:8px}
+.card{transition:border-color .2s ease,transform .2s ease,box-shadow .2s ease}
+.card:hover{border-color:rgba(112,240,162,.48);box-shadow:0 14px 34px rgba(0,0,0,.22)}
+.match-card{position:relative;overflow:hidden}
+.match-card:before{
+ content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;
+ border-radius:0 4px 4px 0;background:rgba(112,240,162,.25);
+}
+.match-card[data-status="IN_PLAY"]:before,.match-card[data-status="PAUSED"]:before{background:var(--accent);box-shadow:0 0 14px var(--glow)}
+.match-top{align-items:center}
+.score{font-variant-numeric:tabular-nums}
+#pitchGame{display:block;background:#174d32}
+#gameHud{display:inline-block;padding:7px 12px;border:1px solid rgba(112,240,162,.25);border-radius:999px;background:rgba(112,240,162,.07)}
+.ad{max-width:100%;min-height:72px;display:grid;place-items:center}
+footer{letter-spacing:.04em}
+@media(hover:none){.card:hover{transform:none}}
+@media(max-width:650px){
+ .site-header{padding-top:36px}
+ .hero{min-height:190px}
+ .hero:after{right:-2%;font-size:112px}
+ section>h2{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+
 </style>
 </head>
 <body>
