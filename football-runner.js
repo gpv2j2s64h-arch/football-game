@@ -28,13 +28,13 @@ function draw(){let grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#7
 circle(680,55,30,'#ffe27b');for(let i=0;i<6;i++){let x=((i*180-cam*.25)%1080+1080)%1080-80;circle(x,65,20,'#fff');circle(x+24,60,25,'#fff');circle(x+49,68,17,'#fff');}
 for(let i=0;i<9;i++){let x=i*110-(cam*.12%110);rect(x,120,90,75,'#64879b');rect(x+4,130,82,5,'#b4d2df');rect(x+4,145,82,5,'#b4d2df');rect(x+4,160,82,5,'#b4d2df');}g.save();g.translate(-cam,0);rect(0,ground,1800,60,'#2d8446');rect(0,ground,1800,7,'#79d95a');
 for(let x=0;x<1800;x+=80){rect(x,ground+25,40,3,'#489b56');}
-for(const b of blocks){rect(b.x,b.y,b.w,b.h,'#b86a36');rect(b.x,b.y,b.w,5,'#ffb75a');for(let x=b.x+12;x<b.x+b.w;x+=24)rect(x,b.y+8,2,b.h-8,'#95502b');}for(const h of spikes){g.fillStyle='#e7edf2';g.beginPath();for(let x=h.x;x<h.x+h.w;x+=14){g.lineTo(x,ground);g.lineTo(x+7,ground-25);}g.lineTo(h.x+h.w,ground);g.closePath();g.fill();g.strokeStyle='#7e8d98';g.lineWidth=2;g.stroke();}
+for(const b of blocks){rect(b.x,b.y,b.w,b.h,'#b86a36');rect(b.x,b.y,b.w,5,'#ffb75a');for(let x=b.x+12;x<b.x+b.w;x+=24)rect(x,b.y+8,2,b.h-8,'#95502b');}for(const h of spikes){g.fillStyle='#e7edf2';g.beginPath();g.moveTo(h.x,ground);for(let x=h.x;x<h.x+h.w;x+=14){g.lineTo(x+7,ground-25);g.lineTo(Math.min(x+14,h.x+h.w),ground);}g.closePath();g.fill();g.strokeStyle='#7e8d98';g.lineWidth=2;g.stroke();}
 for(const b of coins){if(!b.taken){circle(b.x,b.y,11,'#e39a12');circle(b.x,b.y,8,'#ffe46b');g.fillStyle='#775000';g.font='bold 11px Arial';g.fillText('⚽',b.x-6,b.y+4);}}
 rect(1645,210,7,90,'white');rect(1645,210,75,7,'white');rect(1713,210,7,90,'white');for(let x=1655;x<1715;x+=12)rect(x,217,1,80,'#b6d6df');
 for(const e of enemies){if(e.x>2000)continue;rect(e.x,ground-27,27,27,'#563c79');circle(e.x+7,ground-19,4,'white');circle(e.x+19,ground-19,4,'white');rect(e.x+3,ground-5,8,5,'#30243c');rect(e.x+17,ground-5,8,5,'#30243c');}
 for(const b of bonus){if(!b.taken){circle(b.x,b.y,13,'#278be0');g.fillStyle='white';g.font='bold 17px Arial';g.fillText('★',b.x-8,b.y+6);}}
 if(shield>0){g.strokeStyle='#38bfff';g.lineWidth=4;g.beginPath();g.arc(p.x+15,p.y+20,29,0,Math.PI*2);g.stroke();}
-const jersey=document.getElementById('heroSelect').value||'#ec4747';rect(p.x,p.y+13,30,22,jersey);rect(p.x+12,p.y+14,6,20,'rgba(255,255,255,.28)');circle(p.x+15,p.y+8,10,'#f5c29b');rect(p.x+4,p.y+34,9,8,'#263b70');rect(p.x+18,p.y+34,9,8,'#263b70');rect(p.x+4,p.y-2,23,5,'#e43c38');circle(p.x+20,p.y+7,2,'#263238');g.restore();
+rect(p.x,p.y+13,30,22,hero);rect(p.x+12,p.y+14,6,20,'rgba(255,255,255,.28)');circle(p.x+15,p.y+8,10,'#f5c29b');rect(p.x+4,p.y+34,9,8,'#263b70');rect(p.x+18,p.y+34,9,8,'#263b70');rect(p.x+4,p.y-2,23,5,'#e43c38');circle(p.x+20,p.y+7,2,'#263238');g.restore();
 if(state!=='play'){rect(0,0,W,H,'rgba(15,35,45,.28)');}}
 function frame(t){let dt=last?Math.min(2,(t-last)/16.67):1;last=t;if(state==='play'&&!document.hidden)update(dt);draw();requestAnimationFrame(frame);}
 document.getElementById('gameStart').onclick=()=>{if(state==='play'){reset();}start();document.getElementById('gameStart').textContent='Перезапустить';};
