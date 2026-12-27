@@ -286,6 +286,42 @@ footer{letter-spacing:.04em}
  .hero p{max-width:100%}
 }
 
+
+/* Заметная кнопка главного меню */
+.menu-toggle{
+ display:flex !important;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ width:min(340px,calc(100% - 32px));
+ min-height:68px;
+ margin:18px auto 22px !important;
+ padding:18px 26px !important;
+ border:2px solid rgba(255,255,255,.55) !important;
+ border-radius:17px !important;
+ background:linear-gradient(135deg,#70f0a2,#39c982) !important;
+ color:#082017 !important;
+ font-size:20px !important;
+ font-weight:850 !important;
+ letter-spacing:.02em;
+ box-shadow:0 8px 26px rgba(57,201,130,.32),0 0 0 5px rgba(112,240,162,.09) !important;
+}
+.menu-toggle:hover{
+ background:linear-gradient(135deg,#9bffc0,#52dda0) !important;
+ transform:translateY(-2px);
+ box-shadow:0 12px 30px rgba(57,201,130,.4) !important;
+}
+.menu-toggle:active{transform:translateY(0) scale(.98)}
+@media(max-width:650px){
+ .menu-toggle{
+  width:calc(100% - 36px);
+  max-width:380px;
+  min-height:72px;
+  margin:16px auto 24px !important;
+  font-size:21px !important;
+ }
+}
+
 </style>
 </head>
 <body>
