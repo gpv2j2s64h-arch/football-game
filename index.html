@@ -255,6 +255,9 @@ section>h2:after{
 #pitchGame{display:block;background:#174d32}
 #gameHud{display:inline-block;padding:7px 12px;border:1px solid rgba(112,240,162,.25);border-radius:999px;background:rgba(112,240,162,.07)}
 .ad{max-width:100%;min-height:72px;display:grid;place-items:center}
+.ad-placeholder{gap:3px;min-height:88px;padding:18px;background:linear-gradient(135deg,rgba(16,34,48,.72),rgba(12,28,40,.5));border:1px dashed rgba(112,240,162,.38)}
+.ad-placeholder span{color:#d8e8ed;font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.ad-placeholder small{color:#8fa8b5;font-size:11px}
 footer{letter-spacing:.04em}
 @media(hover:none){.card:hover{transform:none}}
 @media(max-width:650px){
@@ -356,6 +359,7 @@ footer{letter-spacing:.04em}
 <p>Матчи, результаты и турнирные таблицы в одном месте.</p>
 <button onclick="go('matches')">Смотреть матчи</button>
 </div>
+<div class="ad ad-placeholder" aria-label="Рекламное место: верхняя часть главной страницы"><span>Рекламное место</span><small>Здесь появится объявление после подключения РСЯ</small></div>
 <div class="card">
 <h2>⚽ Football Runner</h2>
 <p>Перепрыгивай через ящики и острые шипы, уворачивайся от соперников и собирай мячи со щитами. Каждый новый уровень становится сложнее!</p>
@@ -370,6 +374,7 @@ footer{letter-spacing:.04em}
 <button data-move="jump" style="touch-action:none">⬆ Прыжок</button></div>
 <p class="muted">На телефоне удерживай стрелки и нажимай прыжок. На компьютере — стрелки и пробел.</p>
 </div>
+<div class="ad ad-placeholder" aria-label="Рекламное место: между игрой и чемпионатами"><span>Рекламное место</span><small>Объявление не загружается до одобрения сайта в РСЯ</small></div>
 <h2>🏆 Популярные чемпионаты</h2>
 <div id="popular">Загрузка чемпионатов...</div>
 </section>
@@ -402,6 +407,7 @@ footer{letter-spacing:.04em}
 <label for="teamSearch">Поиск команды</label>
 <input id="teamSearch" placeholder="Название команды" oninput="filterMatches()">
 <div id="matchList" class="muted">Загрузка расписания...</div>
+<div class="ad ad-placeholder" aria-label="Рекламное место: после списка матчей"><span>Рекламное место</span><small>Здесь может размещаться реклама спортивных партнёров</small></div>
 </section>
 
 <section id="leagues" hidden>
