@@ -81,6 +81,12 @@ td,th{padding:10px 5px;text-align:left;border-bottom:1px solid #304451}
 <button onclick="setNextWeek()">Следующие 7 дней</button>
 </div>
 
+<div class="actions" style="margin:12px 0">
+<button onclick="setMode('all')">Все матчи</button>
+<button onclick="setMode('live')">🔴 Сейчас идут</button>
+<button onclick="setMode('favorites')">⭐ Избранные</button>
+</div>
+<p id="modeLabel" class="muted">Все матчи</p>
 <label for="teamSearch">Поиск команды</label>
 <input id="teamSearch" placeholder="Название команды" oninput="filterMatches()">
 <div id="matchList" class="muted">Загрузка расписания...</div>
@@ -217,10 +223,24 @@ async function loadLeagues(){
 
 const statusNames={SCHEDULED:"Запланирован",TIMED:"Запланирован",IN_PLAY:"Идёт",PAUSED:"Перерыв",FINISHED:"Завершён",POSTPONED:"Перенесён",SUSPENDED:"Приостановлен",CANCELLED:"Отменён",AWARDED:"Технический результат"};
 let lastMatches=[];
+let mode="all";
+let favorites=[];
+try{favorites=JSON.parse(localStorage.getItem("fgFavorites")||"[]");if(!Array.isArray(favorites)) favorites=[];}catch(e){favorites=[];}
+function setMode(m){
+ mode=m;
+ $("modeLabel").textContent={all:"Все матчи",live:"Матчи сейчас",favorites:"Избранные матчи"}[m];
+ filterMatches();
+}
+function toggleFavorite(key){
+ favorites=favorites.includes(key)?favorites.filter(x=>x!==key):[...favorites,key];
+ try{localStorage.setItem("fgFavorites",JSON.stringify(favorites));}catch(e){}
+ document.querySelectorAll(".fav-button").forEach(b=>{b.textContent=favorites.includes(b.dataset.key)?"★ В избранном":"☆ В избранное";});
+ filterMatches();
+}
 let requestNumber=0;
 function filterMatches(){
  const q=$("teamSearch").value.trim().toLowerCase();
- document.querySelectorAll(".match-card").forEach(el=>{el.hidden=!el.dataset.teams.toLowerCase().includes(q);});
+ document.querySelectorAll(".match-card").forEach(el=>{el.hidden=!el.dataset.teams.toLowerCase().includes(q)||(mode==="live"&&!["IN_PLAY","PAUSED"].includes(el.dataset.status))||(mode==="favorites"&&!favorites.includes(el.dataset.key));});
 }
 async function loadMatches(){
  const request=++requestNumber;
@@ -278,7 +298,7 @@ async function loadMatches(){
     const awayCrest=m.awayTeam?.crest;
 
     return `
-     <div class="card match-card" data-teams="${safe((m.homeTeam?.name||"")+" "+(m.awayTeam?.name||""))}">
+     <div class="card match-card" data-status="${safe(m.status)}" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" data-teams="${safe((m.homeTeam?.name||"")+" "+(m.awayTeam?.name||""))}">
       <div class="match-top">
        <small>${safe(m.competition?.name)}</small>
        <small>${safe(time)}</small>
@@ -294,7 +314,7 @@ async function loadMatches(){
       </div>
       <p class="muted">Тур: ${safe(m.matchday??"—")}</p>
       <p class="status">Статус: ${safe(statusNames[m.status]||m.status)}</p>
-      <button onclick="go('live')">📺 Где смотреть</button>
+      <div class="actions"><button onclick="go('live')">📺 Где смотреть</button><button class="fav-button" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" onclick="toggleFavorite(this.dataset.key)">${favorites.includes(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate))?"★ В избранном":"☆ В избранное"}</button></div>
      </div>
     `;
    }).join("")}
