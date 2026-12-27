@@ -46,6 +46,13 @@ a{color:#8edbff}
 .countdown{font-size:13px;color:#a8eac0}
 .actions button{min-height:42px}
 @media(max-width:480px){nav{gap:5px;padding:8px}nav button{padding:10px 8px;font-size:13px}main{padding:10px}.match-card .actions button{flex:1;font-size:13px}}
+
+.menu-toggle{background:#263b48;color:white;border:1px solid #536775}
+nav{position:relative}nav button[aria-current="page"]{outline:2px solid white}
+@media(max-width:650px){nav{display:grid;grid-template-columns:repeat(2,1fr)}nav[hidden]{display:none!important}.menu-toggle{margin:8px}}
+.hero{background:linear-gradient(120deg,#145b39,#142a35 70%);border:1px solid #39815a}
+.game-field{background:repeating-linear-gradient(90deg,#176238 0 12.5%,#1c7041 12.5% 25%);border:2px solid #9ed5a9;border-radius:12px;padding:20px;text-align:center}
+.game-goal{border:3px solid white;border-bottom:0;border-radius:8px 8px 0 0;padding:16px;margin:12px auto;max-width:320px}
 </style>
 </head>
 <body>
@@ -55,11 +62,16 @@ a{color:#8edbff}
 <p>Твой футбольный портал</p>
 </header>
 
-<nav>
+<button class="menu-toggle" id="menuToggle" aria-expanded="true" aria-controls="siteMenu" onclick="toggleMenu()">☰ Меню</button>
+<nav id="siteMenu" aria-label="Разделы сайта">
 <button onclick="go('home')">Главная</button>
 <button onclick="go('matches')">Матчи</button>
 <button onclick="go('leagues')">Чемпионаты</button>
-<button onclick="go('live')">Трансляции</button>
+<button onclick="openMatches('live')">🔴 Матчи LIVE</button>
+<button onclick="go('live')">📺 Где смотреть</button>
+<button onclick="go('tables')">📊 Таблицы</button>
+<button onclick="openMatches('favorites')">⭐ Избранное</button>
+<button onclick="go('news')">📰 Новости</button>
 <button onclick="go('premium')">Premium</button>
 </nav>
 
@@ -71,6 +83,13 @@ a{color:#8edbff}
 <p>Матчи, результаты и турнирные таблицы в одном месте.</p>
 <button onclick="go('matches')">Смотреть матчи</button>
 </div>
+<div class="card">
+<h2>⚽ Пенальти — мини-игра</h2>
+<p>Выбери угол ворот и попробуй забить гол!</p>
+<div class="game-field"><div class="game-goal">🥅</div>
+<div class="actions" style="justify-content:center"><button onclick="kick(0)">← Левый</button><button onclick="kick(1)">↑ Центр</button><button onclick="kick(2)">Правый →</button></div>
+<p id="gameResult" aria-live="polite">Готов к удару?</p><p id="gameScore">Голы: 0 / 0</p>
+<button onclick="resetGame()">Начать заново</button></div></div>
 <h2>🏆 Популярные чемпионаты</h2>
 <div id="popular">Загрузка чемпионатов...</div>
 </section>
@@ -127,6 +146,13 @@ a{color:#8edbff}
 </div>
 </section>
 
+<section id="tables" hidden>
+<h2>📊 Турнирные таблицы</h2><p>Выбери чемпионат, чтобы открыть его таблицу.</p>
+<button onclick="go('leagues')">Выбрать чемпионат</button></section>
+<section id="news" hidden><h2>📰 Футбольные новости</h2>
+<div class="card"><p>Новости футбола на сайтах спортивных редакций:</p>
+<p><a href="https://news.sportbox.ru/" target="_blank" rel="noopener noreferrer">Sportbox</a></p>
+<p><a href="https://matchtv.ru/football" target="_blank" rel="noopener noreferrer">Матч ТВ — футбол</a></p></div></section>
 <section id="premium" hidden>
 <h2>⭐ Football Game Premium</h2>
 <div class="card">
@@ -144,7 +170,7 @@ a{color:#8edbff}
 "use strict";
 
 const API="https://football-game-api.r6wz46hwnp-369.workers.dev";
-const sections=["home","matches","leagues","live","premium"];
+const sections=["home","matches","leagues","live","premium","tables","news"];
 
 const $=id=>document.getElementById(id);
 
@@ -165,7 +191,21 @@ function safe(value){
  }[c]));
 }
 
+function toggleMenu(){
+ const nav=$("siteMenu");nav.hidden=!nav.hidden;$("menuToggle").setAttribute("aria-expanded",String(!nav.hidden));
+}
+function openMatches(m){go("matches");setMode(m);}
+let goals=0,shots=0;
+function kick(direction){
+ const keeper=Math.floor(Math.random()*3);shots++;
+ const scored=direction!==keeper;if(scored)goals++;
+ $("gameResult").textContent=scored?"⚽ Гол!":"🧤 Вратарь отбил!";
+ $("gameScore").textContent="Голы: "+goals+" / "+shots;
+}
+function resetGame(){goals=0;shots=0;$("gameResult").textContent="Готов к удару?";$("gameScore").textContent="Голы: 0 / 0";}
 function go(id){
+ document.querySelectorAll("#siteMenu button").forEach(b=>b.removeAttribute("aria-current"));
+ if(window.matchMedia("(max-width:650px)").matches){$("siteMenu").hidden=true;$("menuToggle").setAttribute("aria-expanded","false");}
  sections.forEach(name=>$(name).hidden=name!==id);
  window.scrollTo(0,0);
  if(id==="matches") loadMatches();
@@ -430,6 +470,7 @@ const today=formatDate(new Date());
 $("dateFrom").value=today;
 $("dateTo").value=addDays(today,6);
 
+if(window.matchMedia("(max-width:650px)").matches){$("siteMenu").hidden=true;$("menuToggle").setAttribute("aria-expanded","false");}
 loadLeagues();
 setInterval(()=>{if(!$("matches").hidden && !document.hidden) loadMatches();},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden && !$("matches").hidden) loadMatches();});
