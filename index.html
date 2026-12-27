@@ -33,6 +33,14 @@ td,th{padding:10px 5px;text-align:left;border-bottom:1px solid #304451}
 .score{font-size:23px;color:#55ef83;font-weight:bold}
 .status{color:#55ef83}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
+.match-card{padding:12px 14px}
+.match-card .team{margin:5px 0}
+.match-card .crest{width:26px;height:26px}
+.match-card .score{font-size:20px}
+.match-card p{margin:7px 0}
+.match-card button{padding:9px 12px}
+a{color:#8edbff}
+@media(min-width:700px){#matchList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#matchList>p{grid-column:1/-1}.match-card{margin:0}}
 </style>
 </head>
 <body>
@@ -222,7 +230,7 @@ async function loadLeagues(){
  }
 }
 
-const statusNames={SCHEDULED:"Запланирован",TIMED:"Запланирован",IN_PLAY:"Идёт",PAUSED:"Перерыв",FINISHED:"Завершён",POSTPONED:"Перенесён",SUSPENDED:"Приостановлен",CANCELLED:"Отменён",AWARDED:"Технический результат"};
+const statusNames={SCHEDULED:"Матч запланирован",TIMED:"Матч запланирован",IN_PLAY:"Идёт",PAUSED:"Перерыв",FINISHED:"Завершён",POSTPONED:"Перенесён",SUSPENDED:"Приостановлен",CANCELLED:"Отменён",AWARDED:"Технический результат"};
 let lastMatches=[];
 let mode="all";
 let favorites=[];
@@ -285,8 +293,9 @@ async function loadMatches(){
   el.innerHTML=`
    <p class="muted">Найдено матчей: ${matches.length}</p>
    ${matches.map(m=>{
-    const home=m.score?.fullTime?.home;
-    const away=m.score?.fullTime?.away;
+    const live=["IN_PLAY","PAUSED"].includes(m.status);
+    const home=live?(m.score?.fullTime?.home??m.score?.halfTime?.home):m.score?.fullTime?.home;
+    const away=live?(m.score?.fullTime?.away??m.score?.halfTime?.away):m.score?.fullTime?.away;
     const score=(home??"–")+" : "+(away??"–");
 
     const date=new Date(m.utcDate);
@@ -302,7 +311,7 @@ async function loadMatches(){
      <div class="card match-card" data-status="${safe(m.status)}" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" data-teams="${safe((m.homeTeam?.name||"")+" "+(m.awayTeam?.name||""))}">
       <div class="match-top">
        <small>${safe(m.competition?.name)}</small>
-       <small>${safe(time)}</small>
+       <small>${safe(time)} МСК</small>
       </div>
       <div class="team">
        ${homeCrest?`<img class="crest" src="${safe(homeCrest)}" alt="" loading="lazy">`:""}
@@ -313,7 +322,7 @@ async function loadMatches(){
        ${awayCrest?`<img class="crest" src="${safe(awayCrest)}" alt="" loading="lazy">`:""}
        <strong>${safe(m.awayTeam?.name)}</strong>
       </div>
-      <p class="muted">Тур: ${safe(m.matchday??"—")}</p>
+      <p class="muted">${m.matchday!=null?`Тур: ${safe(m.matchday)}`:"Тур не указан"}</p>
       <p class="status">Статус: ${safe(statusNames[m.status]||m.status)}</p>
       <div class="actions"><button data-index="${matches.indexOf(m)}" onclick="showViewing(Number(this.dataset.index))">📺 Где смотреть</button><button class="fav-button" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" onclick="toggleFavorite(this.dataset.key)">${favorites.includes(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))?"★ В избранном":"☆ В избранное"}</button></div>
      </div>
@@ -401,6 +410,7 @@ $("dateTo").value=addDays(today,6);
 
 loadLeagues();
 setInterval(()=>{if(!$("matches").hidden && !document.hidden) loadMatches();},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden && !$("matches").hidden) loadMatches();});
 </script>
 
 </body>
