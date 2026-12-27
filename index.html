@@ -103,6 +103,7 @@ td,th{padding:10px 5px;text-align:left;border-bottom:1px solid #304451}
 
 <section id="live" hidden>
 <h2>📺 Официальные трансляции</h2>
+<div class="card" id="matchViewing" hidden></div>
 <div class="card">
 <h3>Официальные площадки в России</h3>
 <p>Доступность зависит от прав на конкретный матч. Ссылки открывают сайты вещателей, а не гарантированную трансляцию.</p>
@@ -314,7 +315,7 @@ async function loadMatches(){
       </div>
       <p class="muted">Тур: ${safe(m.matchday??"—")}</p>
       <p class="status">Статус: ${safe(statusNames[m.status]||m.status)}</p>
-      <div class="actions"><button onclick="go('live')">📺 Где смотреть</button><button class="fav-button" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" onclick="toggleFavorite(this.dataset.key)">${favorites.includes(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))?"★ В избранном":"☆ В избранное"}</button></div>
+      <div class="actions"><button data-index="${matches.indexOf(m)}" onclick="showViewing(Number(this.dataset.index))">📺 Где смотреть</button><button class="fav-button" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" onclick="toggleFavorite(this.dataset.key)">${favorites.includes(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))?"★ В избранном":"☆ В избранное"}</button></div>
      </div>
     `;
    }).join("")}
@@ -325,6 +326,19 @@ async function loadMatches(){
   if(request!==requestNumber) return;
   showError(el,"Не удалось загрузить матчи. Проверь подключение к API.");
  }
+}
+
+function showViewing(index){
+ const m=lastMatches[index];
+ if(!m) return;
+ const name=(m.homeTeam?.name||"")+" — "+(m.awayTeam?.name||"");
+ const query=name+" "+(m.utcDate||"").slice(0,10)+" "+(m.competition?.name||"");
+ const el=$("matchViewing");
+ el.hidden=false;
+ el.innerHTML='<h3>'+safe(name)+'</h3><p>Поиск информации о показе на официальных сайтах. Наличие трансляции не гарантировано.</p>'+
+ [["Матч ТВ","matchtv.ru"],["Матч Премьер","matchpremier.ru"],["Sportbox","news.sportbox.ru"]].map(([label,site])=>
+ '<p><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent("site:"+site+" "+query)+'">'+safe(label)+' — поиск матча</a></p>').join("");
+ go("live");
 }
 
 async function loadStandings(code){
