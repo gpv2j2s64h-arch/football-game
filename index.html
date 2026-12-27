@@ -314,7 +314,7 @@ async function loadMatches(){
       </div>
       <p class="muted">Тур: ${safe(m.matchday??"—")}</p>
       <p class="status">Статус: ${safe(statusNames[m.status]||m.status)}</p>
-      <div class="actions"><button onclick="go('live')">📺 Где смотреть</button><button class="fav-button" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" onclick="toggleFavorite(this.dataset.key)">${favorites.includes(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate))?"★ В избранном":"☆ В избранное"}</button></div>
+      <div class="actions"><button onclick="go('live')">📺 Где смотреть</button><button class="fav-button" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" onclick="toggleFavorite(this.dataset.key)">${favorites.includes(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))?"★ В избранном":"☆ В избранное"}</button></div>
      </div>
     `;
    }).join("")}
