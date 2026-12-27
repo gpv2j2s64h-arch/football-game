@@ -37,12 +37,11 @@ if(shield>0){g.strokeStyle='#38bfff';g.lineWidth=4;g.beginPath();g.arc(p.x+15,p.
 rect(p.x,p.y+13,30,22,hero);circle(p.x+15,p.y+8,10,'#f5c29b');rect(p.x+4,p.y+34,9,8,'#263b70');rect(p.x+18,p.y+34,9,8,'#263b70');rect(p.x+4,p.y-2,23,5,'#e43c38');circle(p.x+20,p.y+7,2,'#263238');g.restore();
 if(state!=='play'){rect(0,0,W,H,'rgba(15,35,45,.28)');}}
 function frame(t){let dt=last?Math.min(2,(t-last)/16.67):1;last=t;if(state==='play'&&!document.hidden)update(dt);draw();requestAnimationFrame(frame);}
-document.getElementById('gameStart').onclick=()=>{start();document.getElementById('gameStart').textContent='Перезапустить';};
+document.getElementById('gameStart').onclick=()=>{if(state==='play'){reset();}start();document.getElementById('gameStart').textContent='Перезапустить';};
 document.getElementById('gameReset').onclick=()=>{reset();msg('Нажми «Играть».');document.getElementById('gameStart').textContent='Играть';};
-document.getElementById('gameStart').addEventListener('click',()=>{if(state==='play'&&document.getElementById('gameStart').dataset.started==='yes'){reset();start();}document.getElementById('gameStart').dataset.started='yes';});
-document.getElementById('gameReset').addEventListener('click',()=>{delete document.getElementById('gameStart').dataset.started;});
+document.getElementById('heroSelect').addEventListener('change',e=>{hero=e.target.value;});
 document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(k==='jump')jump();else keys[k]=true;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[k]=false);});
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump'};
-document.addEventListener('keydown',e=>{if(document.getElementById('home').hidden||/INPUT|SELECT|BUTTON|TEXTAREA/.test(document.activeElement.tagName))return;let k=map[e.code];if(k&&state==='play'){e.preventDefault();if(k==='jump'){if(!e.repeat)jump();}else keys[k]=true;}});
+document.addEventListener('keydown',e=>{if(document.getElementById('home').hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;let k=map[e.code];if(k&&state==='play'){e.preventDefault();if(k==='jump'){if(!e.repeat)jump();}else keys[k]=true;}});
 document.addEventListener('keyup',e=>{let k=map[e.code];if(k)keys[k]=false;});window.addEventListener('blur',()=>keys={});reset();msg('Нажми «Играть».');requestAnimationFrame(frame);
 })();
