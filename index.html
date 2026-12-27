@@ -41,6 +41,11 @@ td,th{padding:10px 5px;text-align:left;border-bottom:1px solid #304451}
 .match-card button{padding:9px 12px}
 a{color:#8edbff}
 @media(min-width:700px){#matchList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#matchList>p{grid-column:1/-1}.match-card{margin:0}}
+.match-card[data-status="IN_PLAY"],.match-card[data-status="PAUSED"]{border:2px solid #55ef83;background:#19382d}
+.live-badge{display:inline-block;background:#55ef83;color:#102018;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:bold}
+.countdown{font-size:13px;color:#a8eac0}
+.actions button{min-height:42px}
+@media(max-width:480px){nav{gap:5px;padding:8px}nav button{padding:10px 8px;font-size:13px}main{padding:10px}.match-card .actions button{flex:1;font-size:13px}}
 </style>
 </head>
 <body>
@@ -311,6 +316,7 @@ async function loadMatches(){
      <div class="card match-card" data-status="${safe(m.status)}" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" data-teams="${safe((m.homeTeam?.name||"")+" "+(m.awayTeam?.name||""))}">
       <div class="match-top">
        <small>${safe(m.competition?.name)}</small>
+       ${live?`<span class="live-badge">${m.status==="PAUSED"?"Перерыв":"● LIVE"}</span>`:""}
        <small>${safe(time)} МСК</small>
       </div>
       <div class="team">
@@ -324,6 +330,7 @@ async function loadMatches(){
       </div>
       <p class="muted">${m.matchday!=null?`Тур: ${safe(m.matchday)}`:"Тур не указан"}</p>
       <p class="status">Статус: ${safe(statusNames[m.status]||m.status)}</p>
+      ${["SCHEDULED","TIMED"].includes(m.status)?`<p class="countdown" data-kickoff="${safe(m.utcDate)}"></p>`:""}
       <div class="actions"><button data-index="${matches.indexOf(m)}" onclick="showViewing(Number(this.dataset.index))">📺 Где смотреть</button><button class="fav-button" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" onclick="toggleFavorite(this.dataset.key)">${favorites.includes(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))?"★ В избранном":"☆ В избранное"}</button></div>
      </div>
     `;
@@ -331,6 +338,7 @@ async function loadMatches(){
   `;
 
   filterMatches();
+  updateCountdowns();
  }catch(error){
   if(request!==requestNumber) return;
   showError(el,"Не удалось загрузить матчи. Проверь подключение к API.");
@@ -408,6 +416,16 @@ async function loadStandings(code){
  }
 }
 
+function updateCountdowns(){
+ document.querySelectorAll("[data-kickoff]").forEach(el=>{
+  const ms=new Date(el.dataset.kickoff).getTime()-Date.now();
+  if(!Number.isFinite(ms)){el.textContent="";return;}
+  if(ms<=0){el.textContent="Ожидается обновление статуса";return;}
+  const mins=Math.ceil(ms/60000),days=Math.floor(mins/1440),hours=Math.floor((mins%1440)/60);
+  el.textContent="До начала: "+(days?days+" д. ":"")+(hours?hours+" ч. ":"")+(mins%60)+" мин.";
+ });
+}
+setInterval(updateCountdowns,15000);
 const today=formatDate(new Date());
 $("dateFrom").value=today;
 $("dateTo").value=addDays(today,6);
