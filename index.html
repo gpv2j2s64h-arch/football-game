@@ -344,9 +344,13 @@ function showViewing(index){
  const query=name+" "+(m.utcDate||"").slice(0,10)+" "+(m.competition?.name||"");
  const el=$("matchViewing");
  el.hidden=false;
- el.innerHTML='<h3>'+safe(name)+'</h3><p>Поиск информации о показе на официальных сайтах. Наличие трансляции не гарантировано.</p>'+
- [["Матч ТВ","matchtv.ru"],["Матч Премьер","matchpremier.ru"],["Sportbox","news.sportbox.ru"]].map(([label,site])=>
- '<p><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent("site:"+site+" "+query)+'">'+safe(label)+' — поиск матча</a></p>').join("");
+ el.innerHTML='<h3>'+safe(name)+'</h3><p>Проверь официальное расписание трансляций. Показ зависит от прав, региона и подписки.</p>'+
+ '<p><a target="_blank" rel="noopener noreferrer" href="https://matchtv.ru/football/jevropa/live">📺 Расписание футбольных трансляций Матч ТВ</a></p>'+
+ '<p><a target="_blank" rel="noopener noreferrer" href="https://matchtv.ru/live">Матч ТВ — прямой эфир</a></p>'+
+ '<p><a target="_blank" rel="noopener noreferrer" href="https://matchpremier.ru/">Матч Премьер</a></p>'+
+ '<p><a target="_blank" rel="noopener noreferrer" href="https://sportbox.ru/">Sportbox</a></p>'+
+ '<p><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/search?q='+encodeURIComponent("site:matchtv.ru "+query)+'">Найти этот матч на Матч ТВ</a></p>'+
+ '<p class="muted">Видео открывается на сайте вещателя. Встроенный плеер не подключён: требуется разрешение вещателя.</p>';
  go("live");
 }
 
