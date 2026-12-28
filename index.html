@@ -458,6 +458,25 @@ nav button{font-weight:750}
 #newsFeed .news-card[hidden]{display:none!important}
 @media(max-width:520px){.news-tools{grid-template-columns:1fr}.news-tools #newsCount{white-space:normal}}
 
+
+/* Каталог футбольных клубов */
+.club-filters{display:grid;grid-template-columns:1fr;gap:8px}
+.club-filters input,.club-filters select{margin:0}
+.club-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.club-card{display:flex;flex-direction:column;gap:10px;min-width:0}
+.club-card-head{display:flex;align-items:center;gap:12px}
+.club-card img,.club-logo{width:48px;height:48px;object-fit:contain;flex:0 0 48px}
+.club-card h3{margin:0;font-size:16px}
+.club-card p{margin:0}
+.club-card button{width:100%;margin-top:auto}
+.club-details{margin-top:16px}
+.club-detail-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.club-detail-head img{width:72px;height:72px;object-fit:contain}
+.club-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:14px 0}
+.club-fact{background:rgba(255,255,255,.045);border-radius:10px;padding:10px}
+.club-fact strong{display:block;color:#55ef83;font-size:18px}
+@media(max-width:520px){.club-grid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -476,6 +495,7 @@ nav button{font-weight:750}
 <button onclick="go('home')">Главная</button>
 <button onclick="go('matches')">Матчи</button>
 <button onclick="go('leagues')">Чемпионаты</button>
+<button onclick="go('clubs')">🏟️ Клубы</button>
 <button onclick="openMatches('live')">🔴 Матчи LIVE</button>
 <button onclick="go('live')">📺 Где смотреть</button>
 <button onclick="go('tables')">📊 Таблицы</button>
@@ -560,6 +580,22 @@ nav button{font-weight:750}
 <div id="standings"></div>
 </section>
 
+<section id="clubs" hidden>
+<h2>🏟️ Футбольные клубы</h2>
+<p class="muted">Выбери чемпионат, чтобы посмотреть команды, их позиции и доступную информацию о клубах.</p>
+<div class="card club-filters">
+ <label for="clubsCompetition">Чемпионат</label>
+ <select id="clubsCompetition" onchange="loadClubDirectory(this.value)">
+  <option value="">Загрузка чемпионатов...</option>
+ </select>
+ <label for="clubSearch">Поиск клуба</label>
+ <input id="clubSearch" type="search" placeholder="Название команды..." oninput="filterClubDirectory()">
+ <p id="clubCount" class="muted" aria-live="polite">Выбери чемпионат.</p>
+</div>
+<div id="clubDirectory" class="club-grid" aria-live="polite"></div>
+<div id="clubDetails" class="card club-details" hidden></div>
+</section>
+
 <section id="live" hidden>
 <h2>📺 Официальные трансляции</h2>
 <div class="card" id="matchViewing" hidden></div>
@@ -637,7 +673,7 @@ nav button{font-weight:750}
 "use strict";
 
 const API="https://football-game-api.r6wz46hwnp-369.workers.dev";
-const sections=["home","matches","leagues","live","tables","news","fun"];
+const sections=["home","matches","leagues","clubs","live","tables","news","fun"];
 
 const $=id=>document.getElementById(id);
 
@@ -679,6 +715,7 @@ function go(id, updateHistory=true){
  window.scrollTo(0,0);
  if(id==="matches") loadMatches();
  if(id==="leagues") loadLeagues();
+ if(id==="clubs") loadClubs();
  if(id==="fun") renderFanZone();
 }
 
@@ -927,6 +964,77 @@ async function loadStandings(code){
  }catch(error){
   showError(el,"Не удалось загрузить таблицу. Попробуй другой чемпионат.");
  }
+}
+
+
+let clubDirectoryItems=[];
+let selectedClubCode="";
+async function loadClubs(){
+ await loadLeagues();
+ const source=$("leagueSelect"),target=$("clubsCompetition");
+ if(!source||!target)return;
+ if(target.dataset.ready==="yes")return;
+ target.innerHTML='<option value="">Выбери чемпионат</option>';
+ [...source.options].forEach(option=>{
+  if(option.value){const copy=option.cloneNode(true);target.append(copy);}
+ });
+ target.dataset.ready="yes";
+ if(target.options.length>1){target.value=target.options[1].value;loadClubDirectory(target.value);}
+}
+async function loadClubDirectory(code){
+ const grid=$("clubDirectory"),details=$("clubDetails"),count=$("clubCount");
+ if(!code){grid.replaceChildren();details.hidden=true;count.textContent="Выбери чемпионат.";return;}
+ selectedClubCode=code;grid.textContent="Загружаем команды...";
+ details.hidden=true;count.textContent="Загружаем список клубов...";
+ try{
+  const data=await getData("/api/standings?competition="+encodeURIComponent(code));
+  const total=data.standings?.find(item=>item.type==="TOTAL");
+  clubDirectoryItems=(total?.table||[]).filter(row=>row.team&&row.team.name).map(row=>({
+   team:row.team,position:row.position,played:row.playedGames,wins:row.won,draws:row.draw,losses:row.lost,points:row.points
+  }));
+  renderClubDirectory();
+ }catch(error){
+  grid.textContent="Не удалось загрузить список клубов. Попробуй выбрать другой чемпионат.";
+  count.textContent="Данные временно недоступны.";
+ }
+}
+function filterClubDirectory(){
+ renderClubDirectory();
+}
+function renderClubDirectory(){
+ const grid=$("clubDirectory"),count=$("clubCount"),query=String($("clubSearch")?.value||"").toLocaleLowerCase("ru").trim();
+ const items=clubDirectoryItems.filter(item=>String(item.team.name||"").toLocaleLowerCase("ru").includes(query));
+ grid.replaceChildren();
+ items.forEach(item=>{
+  const card=document.createElement("article");card.className="card club-card";
+  const head=document.createElement("div");head.className="club-card-head";
+  const crestUrl=safeImageUrl(item.team.crest);
+  if(crestUrl){const img=document.createElement("img");img.src=crestUrl;img.alt="";img.loading="lazy";head.append(img);}
+  const title=document.createElement("h3");title.textContent=item.team.name;head.append(title);card.append(head);
+  const position=document.createElement("p");position.className="muted";position.textContent="Место: "+(item.position??"—")+" · Очки: "+(item.points??"—");card.append(position);
+  const button=document.createElement("button");button.type="button";button.textContent="Профиль клуба";button.addEventListener("click",()=>showClubDetails(clubDirectoryItems.indexOf(item)));card.append(button);
+  grid.append(card);
+ });
+ count.textContent="Клубов: "+items.length+(query?" · найдено по запросу":"");
+ if(!items.length)grid.textContent=query?"Клубы не найдены. Измени запрос.":"В таблице этого чемпионата пока нет списка команд.";
+}
+function safeImageUrl(value){
+ try{const url=new URL(value||"");return url.protocol==="https:"?url.href:"";}catch(e){return "";}
+}
+function showClubDetails(index){
+ const item=clubDirectoryItems[index];if(!item)return;
+ const team=item.team,el=$("clubDetails"),crest=safeImageUrl(team.crest),website=safeImageUrl(team.website);
+ el.replaceChildren();el.hidden=false;
+ const head=document.createElement("div");head.className="club-detail-head";
+ if(crest){const img=document.createElement("img");img.src=crest;img.alt="Эмблема "+team.name;head.append(img);}
+ const heading=document.createElement("div");const title=document.createElement("h3");title.textContent=team.name;heading.append(title);
+ const sub=document.createElement("p");sub.className="muted";sub.textContent=team.clubColors||"Профиль команды";heading.append(sub);head.append(heading);el.append(head);
+ const facts=document.createElement("div");facts.className="club-facts";
+ const addFact=(label,value)=>{if(value===null||value===undefined||value==="")return;const box=document.createElement("div");box.className="club-fact";const strong=document.createElement("strong");strong.textContent=String(value);const small=document.createElement("span");small.textContent=label;box.append(strong,small);facts.append(box);};
+ addFact("Место в таблице",item.position);addFact("Очки",item.points);addFact("Матчи",item.played);addFact("Победы",item.wins);addFact("Ничьи",item.draws);addFact("Поражения",item.losses);addFact("Год основания",team.founded);addFact("Стадион",team.venue);el.append(facts);
+ if(website){const link=document.createElement("a");link.href=website;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Официальный сайт клуба ↗";el.append(link);}
+ const note=document.createElement("p");note.className="muted";note.textContent="Профиль показывает только сведения, предоставленные источником данных. Состав и подробная статистика игроков пока не подключены.";el.append(note);
+ el.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function updateCountdowns(){
