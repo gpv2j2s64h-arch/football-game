@@ -11,6 +11,17 @@ This Worker is designed to replace the API currently used by the GitHub Pages fr
 
 The response shapes are the football-data.org v4 response shapes already consumed by `index.html`.
 
+## Local checks
+
+Run the built-in Node.js tests and syntax checks from this directory:
+
+```sh
+npm run check
+npm test
+```
+
+GitHub Actions runs the same checks for changes to the Worker.
+
 ## Secret
 
 The API key must be stored as a Cloudflare Worker secret, never in the frontend or this repository:

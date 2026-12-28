@@ -25,8 +25,9 @@ function json(data, status, origin, extra = {}) {
 }
 
 function validDate(value) {
-  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
-    !Number.isNaN(Date.parse(value + "T00:00:00Z"));
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parsed = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
 }
 
 export default {
@@ -68,8 +69,7 @@ export default {
       if (competition) params.set("competitions", competition);
       upstreamPath = "/matches?" + params.toString();
     } else {
-      const standingsMatch = url.pathname.match(/^\/api\/standings$/);
-      if (!standingsMatch) return json({ error: "Not found" }, 404, origin);
+      if (url.pathname !== "/api/standings") return json({ error: "Not found" }, 404, origin);
       const competition = url.searchParams.get("competition");
       if (!competition || !/^[A-Za-z0-9_-]{2,20}$/.test(competition)) {
         return json({ error: "A valid competition code is required" }, 400, origin);
