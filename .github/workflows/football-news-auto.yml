@@ -1,0 +1,26 @@
+name: Update football news
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */3 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: football-news-auto
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch news
+        run: python3 scripts/update-news.py
+      - name: Publish feed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news-feed.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update football news feed"
+            git push
+          fi
