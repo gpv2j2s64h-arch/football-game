@@ -796,9 +796,9 @@ loadTodayMatches();
 async function loadNewsFeed(){
  const el=$("newsFeed");
  try{
-  const res=await fetch("./news-feed.json?v=2",{cache:"no-store"});
-  if(!res.ok) throw Error("feed");
-  const items=await res.json();
+  let items=[];
+  try { const res=await fetch("./news-feed.json?v=3",{cache:"no-store"}); if(res.ok) items=await res.json(); } catch(e) {}
+  if(!Array.isArray(items)||!items.length) items=JSON.parse(document.getElementById("embeddedNews").textContent||"[]");
   el.replaceChildren();
   if(!Array.isArray(items)||!items.length){el.textContent="Новости пока не обновлены. Загляни позже.";return;}
   for(const item of items){
@@ -827,7 +827,8 @@ setInterval(()=>{if(!$("matches").hidden && !document.hidden) loadMatches();},60
 document.addEventListener("visibilitychange",()=>{if(!document.hidden && !$("matches").hidden) loadMatches();});
 </script>
 
-<script src="football-runner.js?v=5"></script>
+<script id="embeddedNews" type="application/json">[]</script>
+<script src="football-runner.js?v=6"></script>
 </body>
 </html>
 
