@@ -922,13 +922,13 @@ footer{color:#9fb4b7}
   <article class="card riddle-card">
    <div class="card-kicker">ФУТБОЛЬНАЯ ЗАГАДКА</div>
    <div class="riddle-ball">⚽</div>
-   <h3>Угадай клуб</h3>
+   <h3>Загадка дня: угадай клуб</h3>
    <p id="riddleText">Я играю на стадионе «Энфилд». Мои болельщики поют You'll Never Walk Alone. Кто я?</p>
-   <div class="riddle-actions">
-    <button onclick="revealRiddle()">Показать ответ</button>
-    <button class="secondary-button" onclick="nextRiddle()">Другая загадка</button>
-   </div>
+   <div id="riddleChoices" class="riddle-actions"></div>
+   <div class="riddle-actions"><button class="secondary-button" onclick="showDailyHint()">Подсказка</button></div>
+   <p id="riddleHint" class="muted" aria-live="polite"></p>
    <p id="riddleAnswer" class="quiz-feedback" aria-live="polite"></p>
+   <p id="riddleStreak" class="muted"></p>
   </article>
  </div>
  <article class="card achievement-card">
@@ -1546,7 +1546,7 @@ function renderFanZone(){
  $("achievementFill").style.width=Math.min(100,(Number(stats.correct||0)/20)*100)+"%";
  $("achievementText").textContent=Number(stats.correct||0)>=20?"Достижение открыто: Футбольный знаток!":"До достижения «Футбольный знаток»: "+Math.max(0,20-Number(stats.correct||0))+" верных ответов.";
  const r=riddles[Math.floor(new Date(quizDate()+"T12:00:00").getTime()/86400000)%riddles.length];
- $("riddleText").textContent=r.q;$("riddleAnswer").textContent="";$("riddleAnswer").dataset.answer=r.a;
+ renderDailyRiddle(r);
 }
 async function shareQuizResult(){
  const stats=readQuizStats(), status=$("quizShareStatus");
@@ -1602,11 +1602,38 @@ function nextDailyQuiz(){
 }
 function startDailyQuiz(){if(statsQuizAlreadyDone()){renderFanZone();}else{quizRoundIndex=0;quizRoundCorrect=0;quizRoundAnswered=false;quizRoundDone=false;renderQuizQuestion();}document.querySelector(".quiz-card")?.scrollIntoView({behavior:"smooth",block:"center"});}
 function statsQuizAlreadyDone(){return readQuizStats().lastDate===quizDate();}
-function revealRiddle(){$("riddleAnswer").textContent="Ответ: "+$("riddleAnswer").dataset.answer;}
-function nextRiddle(){
- const current=$("riddleText").textContent;
- const choices=riddles.filter(x=>x.q!==current);const r=choices[Math.floor(Math.random()*choices.length)];
- $("riddleText").textContent=r.q;$("riddleAnswer").dataset.answer=r.a;$("riddleAnswer").textContent="";
+function readRiddleStats(){try{return JSON.parse(localStorage.getItem("fgRiddleStats")||"{}")||{};}catch(e){return {};}}
+function renderDailyRiddle(r){
+ const day=quizDate(), stats=readRiddleStats(), done=stats.date===day;
+ $("riddleText").textContent=r.q;
+ $("riddleHint").textContent="";
+ const choices=$("riddleChoices"), feedback=$("riddleAnswer");
+ choices.replaceChildren();
+ const index=riddles.indexOf(r);
+ const options=[0,1,2].map(n=>riddles[(index+n)%riddles.length].a);
+ const shift=Math.abs(Math.floor(new Date(day+"T12:00:00+03:00").getTime()/86400000))%options.length;
+ const ordered=options.slice(shift).concat(options.slice(0,shift));
+ function update(){
+  const current=readRiddleStats();
+  $("riddleStreak").textContent="Серия верных ответов: "+(current.date===day||current.date===addDays(day,-1)?Number(current.streak||0):0);
+ }
+ function finish(answer){
+  if(readRiddleStats().date===day)return;
+  const old=readRiddleStats(), correct=answer===r.a;
+  const next={date:day,answer,correct,streak:correct?(old.date===addDays(day,-1)?Number(old.streak||0)+1:1):0};
+  try{localStorage.setItem("fgRiddleStats",JSON.stringify(next));}catch(e){feedback.textContent="Не удалось сохранить результат на устройстве.";return;}
+  renderDailyRiddle(r);
+ }
+ ordered.forEach(answer=>{
+  const button=document.createElement("button");button.type="button";button.className="secondary-button";button.textContent=answer;button.disabled=done;
+  button.onclick=()=>finish(answer);choices.append(button);
+ });
+ feedback.textContent=done?(stats.correct?"Верно! Это "+r.a+".":"Не угадал. Правильный ответ: "+r.a+"."):"Выбери один ответ.";
+ update();
+}
+function showDailyHint(){
+ const r=riddles.find(x=>x.q===$("riddleText").textContent);
+ if(r)$("riddleHint").textContent="Название клуба начинается на «"+r.a[0]+"».";
 }
 
 renderHomeDailyRiddle();
