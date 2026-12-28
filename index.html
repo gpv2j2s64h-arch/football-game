@@ -796,7 +796,7 @@ loadTodayMatches();
 async function loadNewsFeed(){
  const el=$("newsFeed");
  try{
-  const res=await fetch("./news-feed.json",{cache:"no-cache"});
+  const res=await fetch("./news-feed.json?v=2",{cache:"no-store"});
   if(!res.ok) throw Error("feed");
   const items=await res.json();
   el.replaceChildren();
