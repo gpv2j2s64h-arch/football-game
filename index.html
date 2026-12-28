@@ -573,11 +573,11 @@ nav button{font-weight:750}
  </div>
  <div class="fun-grid">
   <article class="card quiz-card">
-   <div class="card-kicker">ВОПРОС ДНЯ</div>
+   <div class="card-kicker">ЕЖЕДНЕВНАЯ ВИКТОРИНА · 20 ВОПРОСОВ</div>
    <h3 id="quizQuestion">Загружаем вопрос…</h3>
    <div id="quizOptions" class="quiz-options"></div>
    <p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p>
-   <div class="quiz-footer"><span id="quizProgress" class="muted">Ежедневное задание</span><button id="quizNext" onclick="startDailyQuiz()" hidden>Обновить</button></div>
+   <div class="quiz-footer"><span id="quizProgress" class="muted">Ежедневное задание</span><button id="quizNext" onclick="nextDailyQuiz()" hidden>Следующий вопрос</button></div>
   </article>
   <article class="card riddle-card">
    <div class="card-kicker">ФУТБОЛЬНАЯ ЗАГАДКА</div>
@@ -966,11 +966,25 @@ const dailyQuestions=[
  {q:"Как называется главный клубный турнир Европы?",o:["Лига чемпионов УЕФА","Лига наций","Кубок конфедераций"],a:0,why:"Лига чемпионов УЕФА — главный ежегодный клубный турнир Европы."},
  {q:"Сколько игроков одной команды обычно находится на поле в начале матча?",o:["9","10","11"],a:2,why:"В стартовом составе команды на поле 11 футболистов."},
  {q:"Как называется удар с 11-метровой отметки?",o:["Угловой","Пенальти","Аут"],a:1,why:"Пенальти назначается с 11-метровой отметки."},
- {q:"Сколько минут длится основное время футбольного матча без добавленного времени?",o:["80","90","100"],a:1,why:"Основное время состоит из двух таймов по 45 минут."},
+ {q:"Сколько минут длится основное время матча без добавленного времени?",o:["80","90","100"],a:1,why:"Основное время состоит из двух таймов по 45 минут."},
  {q:"Какой цвет карточки означает удаление игрока?",o:["Жёлтый","Синий","Красный"],a:2,why:"Красная карточка означает удаление игрока."},
- {q:"Как называется ситуация, когда игрок находится ближе к воротам соперника, чем мяч и предпоследний соперник, в момент передачи с учётом правил?",o:["Офсайд","Корнер","Свободный удар"],a:0,why:"Это положение вне игры — офсайд. Само положение не всегда является нарушением."},
- {q:"Как называется вратарь по-английски?",o:["Forward","Goalkeeper","Defender"],a:1,why:"Goalkeeper — вратарь."}
+ {q:"Как называется положение вне игры?",o:["Офсайд","Корнер","Свободный удар"],a:0,why:"Положение вне игры называется офсайдом; само положение не всегда является нарушением."},
+ {q:"Как называется вратарь по-английски?",o:["Forward","Goalkeeper","Defender"],a:1,why:"Goalkeeper — вратарь."},
+ {q:"Сколько очков команда получает за победу в большинстве современных футбольных лиг?",o:["2","3","4"],a:1,why:"За победу обычно начисляют три очка."},
+ {q:"Как называется удар, после которого мяч уходит за лицевую линию от игрока обороняющейся команды?",o:["Угловой","Аут","Свободный"],a:0,why:"В этом случае назначается угловой удар."},
+ {q:"Какой игрок может играть руками в своей штрафной площади при соблюдении правил?",o:["Капитан","Вратарь","Любой защитник"],a:1,why:"Вратарь имеет специальное право играть руками в своей штрафной площади."},
+ {q:"Как называется перерыв между двумя таймами?",o:["Пауза","Перерыв","Овертайм"],a:1,why:"После первого тайма команды уходят на перерыв."},
+ {q:"Как называется соревнование национальных сборных Европы?",o:["Евро","Лига чемпионов","Клубный чемпионат"],a:0,why:"Чемпионат Европы по футболу — турнир национальных сборных."},
+ {q:"Что означает хет-трик?",o:["Три гола одного игрока","Три жёлтые карточки","Три угловых подряд"],a:0,why:"Хет-трик — три гола одного футболиста в матче."},
+ {q:"Как называется передача мяча партнёру, после которой тот забивает гол?",o:["Ассист","Офсайд","Вынос"],a:0,why:"Такую голевую передачу называют ассистом."},
+ {q:"С какого удара возобновляют игру после выхода мяча за боковую линию?",o:["Угловой","Вбрасывание из-за боковой","Удар от ворот"],a:1,why:"Мяч вводят в игру вбрасыванием из-за боковой линии."},
+ {q:"Как называется серия ударов с 11-метровой отметки для определения победителя?",o:["Пенальти-серия","Дополнительный тайм","Буллиты"],a:0,why:"Победителя матча могут определить в серии послематчевых пенальти."},
+ {q:"Какой частью тела полевому игроку обычно запрещено намеренно играть в мяч?",o:["Головой","Грудью","Кистью руки"],a:2,why:"Полевым игрокам запрещена игра рукой, кроме специальных исключений правил."},
+ {q:"Как называется официальный человек, следящий за соблюдением правил на поле?",o:["Тренер","Судья","Комментатор"],a:1,why:"Матч обслуживает судья, который следит за соблюдением правил."},
+ {q:"Что показывает добавленное время в конце тайма?",o:["Компенсацию остановок игры","Время разминки","Время замены мяча"],a:0,why:"Добавленное время компенсирует остановки, произошедшие в тайме."},
+ {q:"Как называется игрок, который обычно действует ближе всего к воротам соперника и отвечает за завершение атак?",o:["Нападающий","Защитник","Вратарь"],a:0,why:"Нападающий чаще других игроков ориентирован на завершение атак и забивание голов."}
 ];
+let quizRoundIndex=0,quizRoundCorrect=0,quizRoundAnswered=false,quizRoundDone=false;
 const riddles=[
  {q:"Я играю на стадионе «Энфилд». Мои болельщики поют You'll Never Walk Alone. Кто я?",a:"Ливерпуль"},
  {q:"Мой стадион — «Сантьяго Бернабеу», а на эмблеме корона. Кто я?",a:"Реал Мадрид"},
@@ -987,44 +1001,54 @@ function renderFanZone(){
  $("quizPlayed").textContent=Number(stats.played||0);
  $("quizStreak").textContent=Number(stats.streak||0);
  const done=stats.lastDate===quizDate();
- const q=dailyQuestions[Math.floor(new Date(quizDate()+"T12:00:00").getTime()/86400000)%dailyQuestions.length];
- $("quizQuestion").textContent=q.q;
- $("quizOptions").replaceChildren();
- q.o.forEach((option,index)=>{
-  const button=document.createElement("button");button.className="quiz-option";button.textContent=option;
-  button.disabled=done;button.onclick=()=>answerDailyQuiz(index);$("quizOptions").append(button);
- });
- $("quizFeedback").textContent=done?(stats.lastCorrect?"Верно! "+q.why:"Викторина на сегодня уже пройдена. Возвращайся завтра!"):"Выбери один ответ.";
- $("quizProgress").textContent=done?"Сегодня выполнено":"Один новый вопрос каждый день";
- $("quizNext").hidden=true;
- $("achievementFill").style.width=Math.min(100,(Number(stats.correct||0)/10)*100)+"%";
- $("achievementText").textContent=Number(stats.correct||0)>=10?"Достижение открыто: Футбольный знаток!":"До достижения «Футбольный знаток»: "+Math.max(0,10-Number(stats.correct||0))+" верных ответов.";
+ if(done){quizRoundDone=true;quizRoundIndex=dailyQuestions.length;}
+ else{quizRoundDone=false;quizRoundIndex=0;quizRoundCorrect=0;quizRoundAnswered=false;}
+ renderQuizQuestion(done);
+ $("achievementFill").style.width=Math.min(100,(Number(stats.correct||0)/20)*100)+"%";
+ $("achievementText").textContent=Number(stats.correct||0)>=20?"Достижение открыто: Футбольный знаток!":"До достижения «Футбольный знаток»: "+Math.max(0,20-Number(stats.correct||0))+" верных ответов.";
  const r=riddles[Math.floor(new Date(quizDate()+"T12:00:00").getTime()/86400000)%riddles.length];
  $("riddleText").textContent=r.q;$("riddleAnswer").textContent="";$("riddleAnswer").dataset.answer=r.a;
 }
-function answerDailyQuiz(index){
- const stats=readQuizStats(),today=quizDate();
- if(stats.lastDate===today)return;
- const q=dailyQuestions[Math.floor(new Date(today+"T12:00:00").getTime()/86400000)%dailyQuestions.length];
- const correct=index===q.a;
- stats.played=Number(stats.played||0)+1;
- if(correct)stats.correct=Number(stats.correct||0)+1;
- const yesterday=addDays(today,-1);
- stats.streak=correct?(stats.lastDate===yesterday?Number(stats.streak||0)+1:1):0;
- stats.lastDate=today;stats.lastCorrect=correct;
- writeQuizStats(stats);
- document.querySelectorAll(".quiz-option").forEach((button,i)=>{
-  button.disabled=true;
-  if(i===q.a)button.classList.add("correct");
-  else if(i===index)button.classList.add("incorrect");
- });
- $("quizFeedback").textContent=(correct?"Правильно! ":"Не совсем. ")+q.why;
- $("quizProgress").textContent="Ответ принят · до завтра!";
- $("quizBest").textContent=stats.correct;$("quizPlayed").textContent=stats.played;$("quizStreak").textContent=stats.streak;
- $("achievementFill").style.width=Math.min(100,(stats.correct/10)*100)+"%";
- $("achievementText").textContent=stats.correct>=10?"Достижение открыто: Футбольный знаток!":"До достижения «Футбольный знаток»: "+(10-stats.correct)+" верных ответов.";
+function renderQuizQuestion(completedToday=false){
+ const q=dailyQuestions[quizRoundIndex];
+ $("quizOptions").replaceChildren();
+ if(quizRoundDone||!q){
+  $("quizQuestion").textContent="Раунд завершён! Твой результат: "+quizRoundCorrect+" из "+dailyQuestions.length+".";
+  $("quizFeedback").textContent=completedToday?"Сегодняшняя викторина уже пройдена. Возвращайся завтра!":"Отличная работа! Новый раунд будет доступен завтра.";
+  $("quizProgress").textContent="Раунд завершён";
+  $("quizNext").hidden=true;return;
+ }
+ $("quizQuestion").textContent=(quizRoundIndex+1)+"/"+dailyQuestions.length+". "+q.q;
+ q.o.forEach((option,index)=>{const button=document.createElement("button");button.className="quiz-option";button.textContent=option;button.disabled=quizRoundAnswered;button.onclick=()=>answerDailyQuiz(index);$("quizOptions").append(button);});
+ $("quizFeedback").textContent=quizRoundAnswered?"": "Выбери один ответ.";
+ $("quizProgress").textContent="Вопрос "+(quizRoundIndex+1)+" из "+dailyQuestions.length+" · Верных: "+quizRoundCorrect;
+ $("quizNext").hidden=!quizRoundAnswered;
+ $("quizNext").textContent=quizRoundIndex===dailyQuestions.length-1?"Завершить раунд":"Следующий вопрос";
 }
-function startDailyQuiz(){renderFanZone();document.querySelector(".quiz-card")?.scrollIntoView({behavior:"smooth",block:"center"});}
+function answerDailyQuiz(index){
+ if(quizRoundAnswered||quizRoundDone)return;
+ const q=dailyQuestions[quizRoundIndex],correct=index===q.a;
+ quizRoundAnswered=true;if(correct)quizRoundCorrect++;
+ document.querySelectorAll(".quiz-option").forEach((button,i)=>{button.disabled=true;if(i===q.a)button.classList.add("correct");else if(i===index)button.classList.add("incorrect");});
+ $("quizFeedback").textContent=(correct?"Правильно! ":"Не совсем. ")+q.why;
+ $("quizProgress").textContent="Вопрос "+(quizRoundIndex+1)+" из "+dailyQuestions.length+" · Верных: "+quizRoundCorrect;
+ $("quizNext").hidden=false;$("quizNext").textContent=quizRoundIndex===dailyQuestions.length-1?"Завершить раунд":"Следующий вопрос";
+}
+function nextDailyQuiz(){
+ if(!quizRoundAnswered||quizRoundDone)return;
+ if(quizRoundIndex<dailyQuestions.length-1){quizRoundIndex++;quizRoundAnswered=false;renderQuizQuestion();return;}
+ const stats=readQuizStats(),today=quizDate(),yesterday=addDays(today,-1);
+ stats.played=Number(stats.played||0)+1;stats.correct=Number(stats.correct||0)+quizRoundCorrect;
+ stats.streak=stats.lastDate===yesterday?Number(stats.streak||0)+1:1;
+ stats.lastDate=today;stats.lastCorrect=quizRoundCorrect>=Math.ceil(dailyQuestions.length/2);
+ stats.lastRoundScore=quizRoundCorrect;writeQuizStats(stats);quizRoundDone=true;
+ $("quizBest").textContent=stats.correct;$("quizPlayed").textContent=stats.played;$("quizStreak").textContent=stats.streak;
+ $("achievementFill").style.width=Math.min(100,(Number(stats.correct||0)/20)*100)+"%";
+ $("achievementText").textContent=stats.correct>=20?"Достижение открыто: Футбольный знаток!":"До достижения «Футбольный знаток»: "+Math.max(0,20-stats.correct)+" верных ответов.";
+ renderQuizQuestion();
+}
+function startDailyQuiz(){if(statsQuizAlreadyDone()){renderFanZone();}else{quizRoundIndex=0;quizRoundCorrect=0;quizRoundAnswered=false;quizRoundDone=false;renderQuizQuestion();}document.querySelector(".quiz-card")?.scrollIntoView({behavior:"smooth",block:"center"});}
+function statsQuizAlreadyDone(){return readQuizStats().lastDate===quizDate();}
 function revealRiddle(){$("riddleAnswer").textContent="Ответ: "+$("riddleAnswer").dataset.answer;}
 function nextRiddle(){
  const current=$("riddleText").textContent;
