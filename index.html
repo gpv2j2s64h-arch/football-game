@@ -455,7 +455,7 @@ footer{letter-spacing:.04em}
 <button onclick="go('leagues')">Выбрать чемпионат</button></section>
 <section id="news" hidden>
 <h2>📰 Футбольные новости</h2>
-<p class="muted">Читайте заголовки и краткие описания прямо здесь. Ссылки на оригиналы доступны по желанию.</p>
+<p class="muted">Читайте краткие новости прямо на нашем сайте, без перехода на другие страницы.</p>
 <div class="card"><h3>Последние заголовки</h3><div id="newsFeed" aria-live="polite">Загрузка новостей...</div></div>
 </section>
 <section id="premium" hidden>
@@ -809,7 +809,7 @@ async function loadNewsFeed(){
     const summary=document.createElement("p");summary.textContent=item.summary;row.append(summary);
    }
    const source=document.createElement("small");source.textContent=[item.source,item.date?new Date(item.date).toLocaleDateString("ru-RU"):""].filter(Boolean).join(" · ");row.append(source);
-   try{const url=new URL(item.url);if(url.protocol==="https:"){const link=document.createElement("a");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Оригинал (по желанию) →";row.append(document.createElement("br"),link);}}catch(e){}
+
    el.append(row);
   }
   if(!el.children.length)el.textContent="Новости пока недоступны.";
