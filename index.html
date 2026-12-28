@@ -454,7 +454,8 @@ footer{letter-spacing:.04em}
 <button onclick="go('leagues')">Выбрать чемпионат</button></section>
 <section id="news" hidden>
 <h2>📰 Футбольные новости</h2>
-<p class="muted">Новости открываются на сайтах редакций. Актуальность публикаций определяет источник.</p>
+<p class="muted">Заголовки из новостных источников. Переход по ссылке открывает публикацию у источника.</p>
+<div class="card"><h3>Последние заголовки</h3><div id="newsFeed" aria-live="polite">Загрузка новостей...</div></div>
 <div class="card"><h3>Матч ТВ</h3><p>Новости российского и мирового футбола.</p><a class="news-link" href="https://matchtv.ru/football" target="_blank" rel="noopener noreferrer">Открыть новости →</a></div>
 <div class="card"><h3>Sportbox</h3><p>Футбольные новости и результаты.</p><a class="news-link" href="https://news.sportbox.ru/Vidy_sporta/Futbol" target="_blank" rel="noopener noreferrer">Открыть новости →</a></div>
 <div class="card"><h3>Российский футбольный союз</h3><p>Официальные новости российского футбола.</p><a class="news-link" href="https://rfs.ru/news" target="_blank" rel="noopener noreferrer">Открыть новости →</a></div>
@@ -794,6 +795,27 @@ function openTodayMatches(){
  go("matches");setMode("all");
 }
 loadTodayMatches();
+async function loadNewsFeed(){
+ const el=$("newsFeed");
+ try{
+  const res=await fetch("./news-feed.json",{cache:"no-cache"});
+  if(!res.ok) throw Error("feed");
+  const items=await res.json();
+  el.replaceChildren();
+  if(!Array.isArray(items)||!items.length){el.textContent="Лента пока не обновлена. Используйте ссылки на редакции ниже.";return;}
+  for(const item of items){
+   if(!item||typeof item.title!=="string"||typeof item.url!=="string")continue;
+   let url;try{url=new URL(item.url);}catch(e){continue;}
+   if(url.protocol!=="https:")continue;
+   const row=document.createElement("div");row.className="today-row";
+   const link=document.createElement("a");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent=item.title;
+   const source=document.createElement("small");source.textContent=[item.source,item.date?new Date(item.date).toLocaleDateString("ru-RU"):""].filter(Boolean).join(" · ");
+   row.append(link,source);el.append(row);
+  }
+  if(!el.children.length)el.textContent="Новости пока недоступны.";
+ }catch(e){el.textContent="Не удалось загрузить ленту. Попробуй позже.";}
+}
+loadNewsFeed();
 setInterval(updateCountdowns,15000);
 const today=formatDate(new Date());
 $("dateFrom").value=today;
