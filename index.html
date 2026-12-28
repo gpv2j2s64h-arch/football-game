@@ -460,6 +460,15 @@ nav button{font-weight:750}
 
 
 /* Каталог футбольных клубов */
+
+.club-recent{margin-top:18px}
+.club-recent h4{margin:0 0 10px}
+.club-recent-list{display:grid;gap:8px}
+.club-recent-match{display:grid;grid-template-columns:75px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;border:1px solid #304451;border-radius:10px}
+.club-recent-match time,.club-recent-match span{font-size:13px}
+.club-recent-match strong{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:520px){.club-recent-match{grid-template-columns:1fr auto}.club-recent-match strong{grid-column:1/-1;grid-row:2}}
+
 .club-filters{display:grid;grid-template-columns:1fr;gap:8px}
 .club-filters input,.club-filters select{margin:0}
 .club-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
@@ -1034,7 +1043,45 @@ function showClubDetails(index){
  addFact("Место в таблице",item.position);addFact("Очки",item.points);addFact("Матчи",item.played);addFact("Победы",item.wins);addFact("Ничьи",item.draws);addFact("Поражения",item.losses);addFact("Год основания",team.founded);addFact("Стадион",team.venue);el.append(facts);
  if(website){const link=document.createElement("a");link.href=website;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Официальный сайт клуба ↗";el.append(link);}
  const note=document.createElement("p");note.className="muted";note.textContent="Профиль показывает только сведения, предоставленные источником данных. Состав и подробная статистика игроков пока не подключены.";el.append(note);
+ const recent=document.createElement("section");recent.className="club-recent";
+ const recentTitle=document.createElement("h4");recentTitle.textContent="Последние матчи";recent.append(recentTitle);
+ const recentList=document.createElement("div");recentList.id="clubRecentMatches";recentList.className="club-recent-list";recentList.textContent="Загружаем результаты...";recent.append(recentList);el.append(recent);
  el.scrollIntoView({behavior:"smooth",block:"start"});
+ loadClubRecentMatches(item,recentList);
+}
+let clubRecentRequest=0;
+async function loadClubRecentMatches(item,target){
+ const request=++clubRecentRequest;
+ const today=formatDate(new Date()),from=addDays(today,-9),to=today;
+ try{
+  const path="/api/matches?from="+encodeURIComponent(from)+"&to="+encodeURIComponent(to)+"&competition="+encodeURIComponent(selectedClubCode);
+  const data=await getData(path);
+  if(request!==clubRecentRequest||!target.isConnected)return;
+  const teamId=item.team.id,teamName=String(item.team.name||"").toLocaleLowerCase("ru");
+  const matches=(data.matches||[]).filter(match=>{
+   const home=match.homeTeam||{},away=match.awayTeam||{};
+   return (teamId!=null&&(home.id===teamId||away.id===teamId))||
+    String(home.name||"").toLocaleLowerCase("ru")===teamName||
+    String(away.name||"").toLocaleLowerCase("ru")===teamName;
+  }).sort((a,b)=>new Date(b.utcDate)-new Date(a.utcDate)).slice(0,5);
+  target.replaceChildren();
+  if(!matches.length){target.textContent="За последние 10 дней завершённых или запланированных матчей в этом чемпионате не найдено.";return;}
+  matches.forEach(match=>{
+   const row=document.createElement("article");row.className="club-recent-match";
+   const date=document.createElement("time");const when=new Date(match.utcDate);
+   date.textContent=Number.isNaN(when.getTime())?"Дата уточняется":when.toLocaleDateString("ru-RU",{day:"2-digit",month:"short",timeZone:"Europe/Moscow"});
+   const teams=document.createElement("strong");teams.textContent=(match.homeTeam?.name||"Команда 1")+" — "+(match.awayTeam?.name||"Команда 2");
+   const status=document.createElement("span");status.className="muted";
+   const finished=match.status==="FINISHED";
+   const live=["IN_PLAY","PAUSED"].includes(match.status);
+   const home=match.score?.fullTime?.home??match.score?.halfTime?.home;
+   const away=match.score?.fullTime?.away??match.score?.halfTime?.away;
+   status.textContent=finished||live?(home??"—")+" : "+(away??"—")+(live?" · LIVE":" · Завершён"):(statusNames[match.status]||"Запланирован");
+   row.append(date,teams,status);target.append(row);
+  });
+ }catch(error){
+  if(request===clubRecentRequest&&target.isConnected)target.textContent="Не удалось загрузить результаты матчей. Попробуй позже.";
+ }
 }
 
 function updateCountdowns(){
