@@ -329,6 +329,8 @@ footer{letter-spacing:.04em}
 .today-row:last-child{border-bottom:0}
 .today-row small{display:block;margin-bottom:4px}
 .daily-matches .actions{margin-top:16px}
+.news-link{display:inline-block;padding:10px 16px;border:1px solid #477664;border-radius:10px;background:#183c32;color:#baffd5;font-weight:700}
+.news-link:hover{background:#24533f;color:white}
 </style>
 </head>
 <body>
@@ -385,6 +387,11 @@ footer{letter-spacing:.04em}
 <p class="muted">На телефоне удерживай стрелки и нажимай прыжок. На компьютере — стрелки и пробел.</p>
 </div>
 <div class="ad ad-placeholder" aria-label="Рекламное место: между игрой и чемпионатами"><span>Рекламное место</span><small>Объявление не загружается до одобрения сайта в РСЯ</small></div>
+<div class="card news-preview">
+<h2>📰 Футбольные новости</h2>
+<p class="muted">Свежие публикации из официальных спортивных источников.</p>
+<div class="actions"><button onclick="go('news')">Читать новости</button></div>
+</div>
 <h2>🏆 Популярные чемпионаты</h2>
 <div id="popular">Загрузка чемпионатов...</div>
 </section>
@@ -445,10 +452,13 @@ footer{letter-spacing:.04em}
 <section id="tables" hidden>
 <h2>📊 Турнирные таблицы</h2><p>Выбери чемпионат, чтобы открыть его таблицу.</p>
 <button onclick="go('leagues')">Выбрать чемпионат</button></section>
-<section id="news" hidden><h2>📰 Футбольные новости</h2>
-<div class="card"><p>Новости футбола на сайтах спортивных редакций:</p>
-<p><a href="https://news.sportbox.ru/" target="_blank" rel="noopener noreferrer">Sportbox</a></p>
-<p><a href="https://matchtv.ru/football" target="_blank" rel="noopener noreferrer">Матч ТВ — футбол</a></p></div></section>
+<section id="news" hidden>
+<h2>📰 Футбольные новости</h2>
+<p class="muted">Новости открываются на сайтах редакций. Актуальность публикаций определяет источник.</p>
+<div class="card"><h3>Матч ТВ</h3><p>Новости российского и мирового футбола.</p><a class="news-link" href="https://matchtv.ru/football" target="_blank" rel="noopener noreferrer">Открыть новости →</a></div>
+<div class="card"><h3>Sportbox</h3><p>Футбольные новости и результаты.</p><a class="news-link" href="https://news.sportbox.ru/Vidy_sporta/Futbol" target="_blank" rel="noopener noreferrer">Открыть новости →</a></div>
+<div class="card"><h3>Российский футбольный союз</h3><p>Официальные новости российского футбола.</p><a class="news-link" href="https://rfs.ru/news" target="_blank" rel="noopener noreferrer">Открыть новости →</a></div>
+</section>
 <section id="premium" hidden>
 <h2>⭐ Football Game Premium</h2>
 <div class="card">
