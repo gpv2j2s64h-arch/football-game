@@ -325,6 +325,10 @@ footer{letter-spacing:.04em}
  }
 }
 
+.today-row{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.45}
+.today-row:last-child{border-bottom:0}
+.today-row small{display:block;margin-bottom:4px}
+.daily-matches .actions{margin-top:16px}
 </style>
 </head>
 <body>
@@ -360,6 +364,12 @@ footer{letter-spacing:.04em}
 <button onclick="go('matches')">Смотреть матчи</button>
 </div>
 <div class="ad ad-placeholder" aria-label="Рекламное место: верхняя часть главной страницы"><span>Рекламное место</span><small>Здесь появится объявление после подключения РСЯ</small></div>
+<div class="card daily-matches">
+<h2>⚽ Матчи сегодня</h2>
+<p class="muted">Расписание на сегодня по московскому времени.</p>
+<div id="todayMatches" aria-live="polite">Загрузка матчей...</div>
+<div class="actions"><button onclick="openTodayMatches()">Все матчи дня</button><button onclick="openMatches('live')">Матчи LIVE</button></div>
+</div>
 <div class="card">
 <h2>⚽ Football Runner</h2>
 <p>Перепрыгивай через ящики и острые шипы, уворачивайся от соперников и собирай мячи со щитами. Каждый новый уровень становится сложнее!</p>
@@ -751,6 +761,29 @@ function updateCountdowns(){
   el.textContent="До начала: "+(days?days+" д. ":"")+(hours?hours+" ч. ":"")+(mins%60)+" мин.";
  });
 }
+async function loadTodayMatches(){
+ const el=$("todayMatches");
+ const day=formatDate(new Date());
+ try{
+  const data=await getData("/api/matches?from="+day+"&to="+day);
+  const matches=(data.matches||[]).slice().sort((a,b)=>new Date(a.utcDate)-new Date(b.utcDate));
+  if(!matches.length){el.textContent="На сегодня матчей не найдено.";return;}
+  el.innerHTML=matches.slice(0,5).map(m=>{
+   const live=["IN_PLAY","PAUSED"].includes(m.status);
+   const finished=m.status==="FINISHED";
+   const time=new Date(m.utcDate).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Moscow"});
+   const score=live||finished?((m.score?.fullTime?.home??"–")+" : "+(m.score?.fullTime?.away??"–")):time;
+   return '<div class="today-row"><small>'+safe(m.competition?.name)+'</small><div><strong>'+safe(m.homeTeam?.name)+' — '+safe(m.awayTeam?.name)+'</strong></div><span class="status">'+safe(live?"● LIVE · "+score:finished?"Завершён · "+score:score)+'</span></div>';
+  }).join("");
+ }catch(e){el.textContent="Не удалось загрузить матчи. Попробуй обновить страницу.";}
+}
+function openTodayMatches(){
+ const day=formatDate(new Date());
+ $("dateFrom").value=day;$("dateTo").value=day;
+ $("matchCompetition").value="";$("teamSearch").value="";
+ go("matches");setMode("all");
+}
+loadTodayMatches();
 setInterval(updateCountdowns,15000);
 const today=formatDate(new Date());
 $("dateFrom").value=today;
