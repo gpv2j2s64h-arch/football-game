@@ -333,6 +333,15 @@ footer{letter-spacing:.04em}
 .news-link:hover{background:#24533f;color:white}
 .ad-placeholder{display:none!important}
 .ad,.ad-placeholder{display:none!important}
+
+/* News cards */
+#newsFeed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px;align-items:stretch}
+#newsFeed .news-card{display:flex;flex-direction:column;gap:10px;margin:0;padding:20px;border-top:3px solid var(--accent-2)}
+#newsFeed .news-card h3{margin:0;line-height:1.35}
+#newsFeed .news-card p{margin:0}
+#newsFeed .news-card .muted{font-size:13px;margin-top:auto}
+#newsFeed .news-card a{display:inline-block;align-self:flex-start;color:var(--accent);font-weight:700;text-decoration:none;padding:7px 0}
+#newsFeed .news-card a:hover{text-decoration:underline}
 </style>
 </head>
 <body>
