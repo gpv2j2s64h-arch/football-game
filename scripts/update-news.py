@@ -20,6 +20,36 @@ def excerpt(value):
 from urllib.parse import urlparse
 import re
 
+def image_url(item):
+    candidates = []
+    for tag in (
+        "{http://search.yahoo.com/mrss/}thumbnail",
+        "{http://search.yahoo.com/mrss/}content",
+        "enclosure",
+    ):
+        node = item.find(tag)
+        if node is not None:
+            candidates.append(node.attrib.get("url", ""))
+    # Some feeds put the image directly inside the HTML description.
+    class ImageFinder(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.urls = []
+        def handle_starttag(self, tag, attrs):
+            if tag == "img":
+                self.urls.extend(v for k, v in attrs if k == "src")
+    finder = ImageFinder()
+    finder.feed(item.findtext("description", "") or "")
+    candidates.extend(finder.urls)
+    for candidate in candidates:
+        try:
+            parsed = urlparse(candidate)
+            if parsed.scheme == "https" and parsed.netloc:
+                return candidate
+        except Exception:
+            pass
+    return ""
+
 def clean_summary(description, title, source):
     value = excerpt(description)
     norm = lambda x: re.sub(r"[^\w]+", " ", x.lower().replace("ё", "е")).strip()
@@ -45,7 +75,7 @@ for url in feeds:
             link = item.findtext("link", "").strip()
             source = item.findtext("source", "").strip() or urlparse(link).netloc
             if title and urlparse(link).scheme == "https":
-                items.append({"title": title, "url": link, "source": source, "date": item.findtext("pubDate", ""), "summary": clean_summary(item.findtext("description", ""), title, source)})
+                items.append({"title": title, "url": link, "source": source, "date": item.findtext("pubDate", ""), "summary": clean_summary(item.findtext("description", ""), title, source), "image": image_url(item)})
         if items:
             break
     except Exception as exc:
