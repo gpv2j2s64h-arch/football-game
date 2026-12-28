@@ -18,6 +18,15 @@ def excerpt(value):
     return text[:200].rsplit(' ', 1)[0] + '…' if len(text) > 200 else text
 
 from urllib.parse import urlparse
+import re
+
+def clean_summary(description, title, source):
+    value = excerpt(description)
+    norm = lambda x: re.sub(r"[^\w]+", " ", x.lower().replace("ё", "е")).strip()
+    t, v, src = norm(title), norm(value), norm(source)
+    if src and t.endswith(" " + src): t = t[:-(len(src)+1)].strip()
+    if src and v.endswith(" " + src): v = v[:-(len(src)+1)].strip()
+    return value if v and v != t and not v.startswith(t + " ") else ""
 
 # Try multiple feeds so one unavailable provider does not block the site.
 feeds = [
@@ -36,7 +45,7 @@ for url in feeds:
             link = item.findtext("link", "").strip()
             source = item.findtext("source", "").strip() or urlparse(link).netloc
             if title and urlparse(link).scheme == "https":
-                items.append({"title": title, "url": link, "source": source, "date": item.findtext("pubDate", ""), "summary": excerpt(item.findtext("description", ""))})
+                items.append({"title": title, "url": link, "source": source, "date": item.findtext("pubDate", ""), "summary": clean_summary(item.findtext("description", ""), title, source)})
         if items:
             break
     except Exception as exc:
