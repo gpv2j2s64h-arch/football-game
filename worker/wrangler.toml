@@ -1,0 +1,6 @@
+name = "football-game-api"
+main = "src/index.js"
+compatibility_date = "2026-12-28"
+
+[vars]
+ALLOWED_ORIGIN = "https://gpv2j2s64h-arch.github.io"
