@@ -408,6 +408,10 @@ footer{letter-spacing:.04em}
 
 
 
+/* Popular competition cards */
+.popular-league-card{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.popular-league-card .muted{margin:0}
+.popular-league-card button{margin-top:auto}
 /* Homepage internal navigation */
 .home-section-links{margin:18px 0}
 .quick-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
@@ -1075,6 +1079,16 @@ function showError(el,message){
  el.textContent=message;
 }
 
+function openLeagueFromHome(code){
+ if(!code)return;
+ go("leagues");
+ const select=$("leagueSelect");
+ if(select){
+  select.value=code;
+  loadStandings(code);
+ }
+}
+
 async function loadLeagues(){
  if($("leagueSelect").dataset.loaded==="yes") return;
 
@@ -1108,10 +1122,11 @@ async function loadLeagues(){
    matchSelect.appendChild(option.cloneNode(true));
   });
 
-  popular.innerHTML=competitions.slice(0,8).map(c=>`
-   <div class="card">
+  popular.innerHTML=competitions.slice(0,8).filter(c=>c.code).map(c=>`
+   <div class="card popular-league-card">
     <strong>${safe(c.name)}</strong>
     <p class="muted">${safe(c.area?.name)}</p>
+    <button type="button" class="secondary-button" data-competition-code="${safe(c.code)}" onclick="openLeagueFromHome(this.dataset.competitionCode)">Открыть чемпионат</button>
    </div>
   `).join("");
 
