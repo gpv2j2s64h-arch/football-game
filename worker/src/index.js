@@ -38,16 +38,15 @@ export default {
     if (request.method !== "GET") {
       return json({ error: "Method not allowed" }, 405, origin, { "Allow": "GET, OPTIONS" });
     }
-    if (!env.FOOTBALL_API_KEY) {
-      return json({ error: "Football data service is not configured" }, 503, origin);
-    }
-
     const url = new URL(request.url);
     let upstreamPath;
     let cacheSeconds = 60;
 
     if (url.pathname === "/health") {
-      return json({ status: "ok" }, 200, origin);
+      return json({ status: "ok", configured: Boolean(env.FOOTBALL_API_KEY) }, 200, origin);
+    }
+    if (!env.FOOTBALL_API_KEY) {
+      return json({ error: "Football data service is not configured" }, 503, origin);
     }
 
     if (url.pathname === "/api/competitions") {
