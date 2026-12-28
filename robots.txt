@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gpv2j2s64h-arch.github.io/football-game/sitemap.xml
