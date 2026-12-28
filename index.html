@@ -432,6 +432,23 @@ nav button{font-weight:750}
 @media(max-width:700px){.fun-grid{grid-template-columns:1fr}.fun-stats{gap:7px}.fun-stat{padding:11px 8px;column-gap:6px}.fun-stat>span{font-size:21px}.fun-stat strong{font-size:20px}.fun-stat small{font-size:10px}.news-preview{display:block}}
 @media(max-width:380px){.fun-stats{grid-template-columns:1fr}.fun-stat{grid-template-columns:32px 1fr}.fun-stat>span{font-size:23px}}
 
+
+/* Во время игры браузер не должен выделять подписи кнопок или открывать меню копирования */
+#pitchGame,
+#home [data-move],
+#gameStart,
+#gameReset{
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+}
+#home [data-move]{
+  touch-action:none;
+  -webkit-user-drag:none;
+}
+#pitchGame{touch-action:none}
+
 </style>
 </head>
 <body>
