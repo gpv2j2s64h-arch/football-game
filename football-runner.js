@@ -65,5 +65,11 @@ document.getElementById('gameReset').onclick=()=>{reset();msg('Сброшено.
 document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(k==='jump')jump();else keys[k]=true;});for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>keys[k]=false);});
 const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Space:'jump',ArrowUp:'jump',KeyW:'jump'};
 document.addEventListener('keydown',e=>{if(document.getElementById('home').hidden||/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName))return;let k=map[e.code];if(k&&state==='play'){e.preventDefault();if(k==='jump'){if(!e.repeat)jump();}else keys[k]=true;}});
-document.addEventListener('keyup',e=>{let k=map[e.code];if(k)keys[k]=false;});window.addEventListener('blur',()=>keys={});reset();msg('Нажми «Играть».');requestAnimationFrame(frame);
+document.addEventListener('keyup',e=>{let k=map[e.code];if(k)keys[k]=false;});window.addEventListener('blur',()=>keys={});reset();msg('Нажми «Играть».');
+// Запрещаем системное выделение/контекстное меню только на игровых элементах.
+document.querySelectorAll('#pitchGame, #home [data-move], #gameStart, #gameReset').forEach(el=>{
+ el.addEventListener('contextmenu',e=>e.preventDefault());
+ el.addEventListener('selectstart',e=>e.preventDefault());
+});
+requestAnimationFrame(frame);
 })();
