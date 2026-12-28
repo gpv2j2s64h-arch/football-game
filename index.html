@@ -513,6 +513,56 @@ nav button{font-weight:750}
 .personal-rank-line strong{font-size:15px;color:#dce9ee}
 .rank-track{height:12px;overflow:hidden;border-radius:20px;background:#263f4b;border:1px solid #3c5965}
 #quizRankFill{height:100%;width:0;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:20px;transition:width .25s ease}
+
+/* Графическая полировка интерфейса */
+:root{--surface-highlight:rgba(112,240,162,.075);--focus-ring:rgba(160,255,193,.8)}
+::selection{background:rgba(112,240,162,.28);color:#fff}
+.site-header{box-shadow:0 12px 34px rgba(0,0,0,.18)}
+nav{position:sticky;top:0;z-index:20}
+nav button{min-height:42px}
+main{width:min(100%,1160px)}
+.hero{isolation:isolate}
+.hero:before{
+ content:"";position:absolute;inset:auto -8% -105px auto;width:310px;height:190px;
+ border:1px solid rgba(151,255,194,.13);border-radius:50%;
+ box-shadow:0 0 0 22px rgba(151,255,194,.025),0 0 0 44px rgba(151,255,194,.02);
+ pointer-events:none;z-index:0
+}
+.card{backdrop-filter:blur(8px)}
+@media(hover:hover) and (min-width:700px){
+ .card:hover{transform:translateY(-2px)}
+ .match-card:hover{background:linear-gradient(145deg,rgba(27,62,66,.98),rgba(14,32,45,.98))}
+}
+.match-card{position:relative;overflow:hidden}
+.match-card:before{
+ content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;
+ border-radius:0 4px 4px 0;background:rgba(112,240,162,.5)
+}
+.match-card[data-status="IN_PLAY"]:before,.match-card[data-status="PAUSED"]:before{background:var(--accent);box-shadow:0 0 12px rgba(112,240,162,.65)}
+.live-badge{box-shadow:0 0 16px rgba(112,240,162,.2)}
+.table-wrap{border:1px solid rgba(73,112,130,.42);background:rgba(8,24,35,.35)}
+th{position:sticky;top:0}
+input::placeholder{color:#8199a5}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
+.share-button,.secondary-button{background:linear-gradient(135deg,#203f50,#183344);color:#e5f1f5;border:1px solid #416174;box-shadow:none}
+.share-button:hover,.secondary-button:hover{background:#285064}
+.home-daily-challenge{position:relative;overflow:hidden}
+.home-daily-challenge:after{content:"✦";position:absolute;right:22px;top:12px;font-size:62px;color:rgba(180,255,208,.12);pointer-events:none}
+.personal-rank-card{box-shadow:inset 3px 0 rgba(112,240,162,.55),0 10px 28px rgba(0,0,0,.14)}
+.quiz-option{transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.quiz-option:hover{transform:translateY(-1px)}
+@media(max-width:650px){
+ nav{position:relative;top:auto}
+ .site-header{box-shadow:0 8px 24px rgba(0,0,0,.16)}
+ .hero{min-height:190px}
+ .hero:after{right:-2%;opacity:.8}
+ .card{backdrop-filter:none}
+ .home-daily-challenge:after{font-size:44px;right:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 </head>
 <body>
