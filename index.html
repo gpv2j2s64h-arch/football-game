@@ -899,6 +899,14 @@ footer{color:#9fb4b7}
    <button class="secondary-button" onclick="go('home')">На главную</button>
   </div>
  </div>
+ <article class="card" id="fanForecast">
+ <div class="card-kicker">ФАН-ОПРОС · БЕЗ СТАВОК</div>
+ <h3>⚽ Прогноз дня</h3>
+ <p id="forecastMatch" aria-live="polite">Загружаем ближайший матч…</p>
+ <div id="forecastChoices" class="actions"></div>
+ <p id="forecastStatus" class="muted" role="status"></p>
+ <p class="muted">Выбор сохраняется только на этом устройстве. Это развлекательный опрос, без ставок и призов.</p>
+ </article>
  <div class="fun-stats">
   <article class="fun-stat"><span>🏅</span><strong id="quizBest">0</strong><small>Верных ответов</small></article>
   <article class="fun-stat"><span>🔥</span><strong id="quizStreak">0</strong><small>Дней подряд</small></article>
@@ -1009,9 +1017,32 @@ function go(id, updateHistory=true){
  if(id==="matches") loadMatches();
  if(id==="leagues") loadLeagues();
  if(id==="clubs") loadClubs();
- if(id==="fun") renderFanZone();
+ if(id==="fun"){ renderFanZone(); loadFanForecast(); }
 }
 
+let forecastRequest=0;
+async function loadFanForecast(){
+ const request=++forecastRequest, title=$("forecastMatch"), choices=$("forecastChoices"), status=$("forecastStatus");
+ if(!title||!choices||!status)return;
+ choices.replaceChildren();status.textContent="";title.textContent="Загружаем ближайший матч…";
+ try{
+  const today=quizDate(), data=await getData("/api/matches?from="+encodeURIComponent(today)+"&to="+encodeURIComponent(addDays(today,2)));
+  if(request!==forecastRequest)return;
+  const now=Date.now();
+  const match=(Array.isArray(data.matches)?data.matches:[]).filter(m=>m&&["SCHEDULED","TIMED"].includes(m.status)&&m.homeTeam?.name&&m.awayTeam?.name&&Date.parse(m.utcDate)>now).sort((a,b)=>Date.parse(a.utcDate)-Date.parse(b.utcDate))[0];
+  if(!match){title.textContent="Пока нет доступного предстоящего матча для прогноза.";return;}
+  const key="fgForecast:"+String(match.id??(match.homeTeam.name+"|"+match.awayTeam.name+"|"+match.utcDate));
+  const options=["Победа: "+match.homeTeam.name,"Ничья","Победа: "+match.awayTeam.name];
+  title.textContent=match.homeTeam.name+" — "+match.awayTeam.name+" · "+new Date(match.utcDate).toLocaleString("ru-RU",{timeZone:"Europe/Moscow",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" МСК";
+  let selected=null;try{selected=localStorage.getItem(key);}catch(e){}
+  function show(){
+   choices.replaceChildren();
+   options.forEach((label,i)=>{const button=document.createElement("button");button.type="button";button.className="secondary-button";button.textContent=label;button.setAttribute("aria-pressed",String(selected===String(i)));button.onclick=()=>{selected=String(i);let saved=true;try{localStorage.setItem(key,selected);}catch(e){saved=false;}show();if(!saved)status.textContent="Выбор сделан, но сохранить его на устройстве не удалось.";};choices.append(button);});
+   status.textContent=selected!==null&&options[Number(selected)]?"Твой прогноз: "+options[Number(selected)]:"Выбери исход матча.";
+  }
+  show();
+ }catch(e){if(request===forecastRequest)title.textContent="Не удалось загрузить матчи. Попробуй зайти позже.";}
+}
 function restoreSection(){
  const id=location.hash.slice(1);
  go(sections.includes(id)?id:"home",false);
