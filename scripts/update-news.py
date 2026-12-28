@@ -44,3 +44,10 @@ for url in feeds:
 if not items:
     raise RuntimeError("No news available; keeping previous feed")
 Path("news-feed.json").write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+# Embed the same feed in the page so it works even if JSON loading fails.
+page = Path("index.html")
+html = page.read_text(encoding="utf-8")
+import re
+payload = json.dumps(items, ensure_ascii=False).replace("<", "\\u003c")
+html = re.sub(r'(<script id="embeddedNews" type="application/json">).*?(</script>)', lambda m: m.group(1) + payload + m.group(2), html, flags=re.S)
+page.write_text(html, encoding="utf-8")
