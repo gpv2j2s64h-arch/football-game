@@ -27,7 +27,7 @@ From this directory, after authenticating Wrangler with the correct Cloudflare a
 npx wrangler deploy
 ```
 
-Then update the frontend API base URL only after the Worker has been deployed and its routes have been tested.
+Alternatively, run the GitHub Actions workflow **Deploy Football Game API** manually after adding the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The Worker secret `FOOTBALL_API_KEY` must still be configured in Cloudflare before the API can return football data.\n\nThen update the frontend API base URL only after the Worker has been deployed and its routes have been tested.
 
 ## Security and operations
 
