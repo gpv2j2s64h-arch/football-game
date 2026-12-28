@@ -709,6 +709,35 @@ footer{color:#9fb4b7}
  #newsFeed>.featured-news h3{font-size:22px}
 }
 </style>
+<style>
+#analyticsConsent{position:fixed;bottom:12px;left:12px;right:12px;max-width:560px;z-index:10000;background:#17313d;color:#edf4f2;border:1px solid #54766b;border-radius:14px;padding:16px;box-shadow:0 6px 30px #0008;margin:auto}
+#analyticsConsent[hidden]{display:none}
+#analyticsConsent p{margin:0 0 10px;font-size:14px}
+#analyticsConsent button{margin:3px;padding:9px 14px}
+#analyticsSettings{font-size:13px;background:transparent;color:inherit;text-decoration:underline;box-shadow:none}
+</style>
+<script>
+(function(){
+ var key="fgAnalyticsConsent", loaded=false;
+ function read(){try{return localStorage.getItem(key)}catch(e){return null}}
+ function save(v){try{localStorage.setItem(key,v)}catch(e){}}
+ function start(){
+  if(loaded)return; loaded=true;
+  window.ym=window.ym||function(){(window.ym.a=window.ym.a||[]).push(arguments)};
+  window.ym.l=Date.now();
+  var tag=document.createElement("script");tag.async=true;tag.src="https://mc.yandex.ru/metrika/tag.js?id=116102693";document.head.appendChild(tag);
+  window.ym(116102693,"init",{ssr:true,webvisor:false,clickmap:false,trackLinks:true,accurateTrackBounce:true,referrer:document.referrer,url:location.href});
+ }
+ function init(){
+  var panel=document.getElementById("analyticsConsent");
+  if(read()==="yes")start(); else if(read()!=="no")panel.hidden=false;
+  document.getElementById("analyticsAccept").onclick=function(){save("yes");panel.hidden=true;start()};
+  document.getElementById("analyticsDecline").onclick=function(){save("no");panel.hidden=true;if(loaded){if(window.ym)window.ym(116102693,"destruct");location.reload()}};
+  document.getElementById("analyticsSettings").onclick=function(){panel.hidden=false;document.getElementById("analyticsAccept").focus()};
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
 </head>
 <body>
 
@@ -1581,6 +1610,8 @@ restoreSection();
 
 <script id="embeddedNews" type="application/json">[{"title": "Relegation fears remain, but Man United's big win bodes well for survival", "url": "https://www.espn.com/soccer/story/_/id/50891838/man-united-premier-league-survival-relegation", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 18:17:44 EST", "summary": "Manchester United have spent the last few weeks demonstrating why they could get relegated. Against Nottingham Forest, they showed the talent and character they still possess.", "image": ""}, {"title": "Once the best in the world, Arsenal's stingy defense is starting to falter", "url": "https://www.espn.com/soccer/story/_/id/50895000/arsenal-crystal-palace-premier-league-defence-fallible", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 19:30:09 EST", "summary": "There are signs that the champions can be got at.", "image": ""}, {"title": "Rashford's first Man United goal in over two years helps team out of drop zone", "url": "https://www.espn.com/soccer/story/_/id/50892415/man-united-marcus-rashford-goal-nottingham-forest", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 20:01:15 EST", "summary": "Marcus Rashford scored a goal for Manchester United for the first time in more than two years and helped the team move up to 14 points and out of the drop zone.", "image": ""}, {"title": "Frank miffed after VAR allows Arsenal goal: 'No doubt' Havertz got advantage", "url": "https://www.espn.com/soccer/story/_/id/50895035/frank-miffed-var-arsenal-goal-havertz-advantage", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 20:01:15 EST", "summary": "Crystal Palace boss Thomas Frank said the Premier League needs to have more cameras for VAR use after Arsenal striker Kai Havertz's controversial goal was allowed to stand in Sunday's 1-1 draw at…", "image": ""}, {"title": "Poch: 'Not on the table' for Rashford to leave amid Bayern interest", "url": "https://www.espn.com/soccer/story/_/id/50893431/pochettino-rashford-man-united-bayern-munich", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 20:01:16 EST", "summary": "Mauricio Pochettino said he wants Marcus Rashford to stay at Manchester United in January despite interest from Bayern Munich, adding a departure for the club is \"not on the table.\"", "image": ""}, {"title": "Arteta tells Arsenal to 'look in the mirror' after draw with Palace", "url": "https://www.espn.com/soccer/story/_/id/50895294/arsenal-frustrated-crystal-palace-draw-arteta", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 20:01:15 EST", "summary": "Mikel Arteta said Arsenal \"need to look in the mirror\" after they failed to restore their six-point lead at the Premier League summit following a 1-1 draw with Crystal Palace at Selhurst Park on…", "image": ""}, {"title": "Xabi Alonso: Wesley Fofana 'needs to apologise' after boos at Coventry", "url": "https://www.espn.com/soccer/story/_/id/50892199/xabi-alonso-wesley-fofana-needs-apologise", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 20:01:15 EST", "summary": "Xabi Alonso said that Wesley Fofana needs to \"explain himself and apologise\" to Chelsea supporters after the defender came on to loud boos from the away end in the Blues' 3-1 win over Coventry City…", "image": ""}, {"title": "Popovic steps down as Socceroos boss: 'Greatest honor of my coaching career'", "url": "https://www.espn.com/soccer/story/_/id/50894950/tony-popovic-steps-socceroos-boss", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 20:01:15 EST", "summary": "The Socceroos are without a coach after Football Australia confirmed on Monday that out-of-contract Tony Popovic will depart his role and take up a new position in club football.", "image": ""}, {"title": "João Pedro nets sublime hat trick on return to sink Coventry", "url": "https://www.espn.com/soccer/report/_/gameId/401878736", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 20:01:15 EST", "summary": "João Pedro marked his return to Chelsea's starting line-up with a hat-trick which helped the Blues to a much-needed 3-1 victory over Coventry.", "image": ""}, {"title": "River Plate top attendance rankings, beat Man United, Bayern, Inter", "url": "https://www.espn.com/soccer/story/_/id/50886178/river-plate-football-attendance-record", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 20:01:16 EST", "summary": "Argentine football team River Plate has topped the global football attendance rankings for a fourth consecutive year with an average of 85,018 spectators per home match.", "image": ""}, {"title": "🎖️Ranking USWNT players: Top 50 Americans in the player pool for 2027 World Cup", "url": "https://www.espn.com/soccer/story/_/id/50819818/uswnt-ranked-top-50-americans-2027-womens-world-cup", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 20:01:16 EST", "summary": "As Women's World Cup gets close, we look deep into the USWNT's player pool and rank the top 50 Americans.", "image": ""}, {"title": "Transfer rumors, news: Real Madrid want Haaland, Olise if Vinícius Júnior leaves", "url": "https://www.espn.com/soccer/story/_/id/50890201/transfer-rumors-news-real-madrid-haaland-olise-vinicius", "source": "www.espn.com", "date": "Sun, 27 Dec 2026 09:01:44 EST", "summary": "Manchester United forward Marcus Rashford is being tracked by Bayern for a January move. Transfer Talk has the latest.", "image": ""}]</script>
 <script src="football-runner.js?v=9"></script>
+<aside id="analyticsConsent" hidden aria-label="Настройки аналитики"><p>С вашего согласия Яндекс Метрика будет собирать данные о посещениях и использовании сайта. Запись действий посетителей не включена.</p><button id="analyticsAccept" type="button">Разрешить аналитику</button><button id="analyticsDecline" type="button">Отказаться</button></aside>
+<button type="button" id="analyticsSettings">Настройки аналитики</button>
 </body>
 </html>
 
