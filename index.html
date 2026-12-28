@@ -407,6 +407,13 @@ footer{letter-spacing:.04em}
 }
 
 
+
+/* Homepage internal navigation */
+.home-section-links{margin:18px 0}
+.quick-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}
+.quick-links a{display:flex;align-items:center;min-height:48px;padding:12px 14px;border:1px solid var(--line,#304451);border-radius:12px;background:rgba(255,255,255,.035);color:var(--text,#f1f7f8);text-decoration:none;font-weight:650;line-height:1.35}
+.quick-links a:hover,.quick-links a:focus-visible{border-color:var(--accent,#7af0a7);background:rgba(122,240,167,.08);outline:none}
+
 /* Premium sports editorial system and fan-zone components */
 :root{--surface-deep:#0b1a26;--lime:#7af0a7;--lime-dark:#27bd78;--cyan:#83d9f5}
 .site-header{background:radial-gradient(ellipse at 50% 120%,rgba(64,198,130,.18),transparent 55%),linear-gradient(115deg,#071722,#10323c 55%,#071722)}
@@ -785,6 +792,19 @@ footer{color:#9fb4b7}
 <p>Матчи, результаты и турнирные таблицы в одном месте.</p>
 <div class="actions"><button onclick="go('matches')">Смотреть матчи</button><button type="button" class="share-button" onclick="shareSite()">↗ Поделиться сайтом</button></div>
 <p id="shareStatus" class="share-status" role="status" aria-live="polite"></p>
+</div>
+
+
+<div class="card home-section-links">
+<h2>Быстрый переход по Football Game</h2>
+<p>Выбери интересующий раздел и переходи сразу к нужной информации.</p>
+<div class="quick-links">
+<a href="#matches">📅 Расписание матчей и результаты</a>
+<a href="#leagues">🏆 Чемпионаты и турнирные таблицы</a>
+<a href="#clubs">🏟️ Каталог футбольных клубов</a>
+<a href="#news">📰 Последние футбольные новости</a>
+<a href="#fun">🎮 Викторины, загадки и мини-игры</a>
+</div>
 </div>
 
 <div class="card home-daily-challenge">
