@@ -387,6 +387,53 @@ footer{letter-spacing:.04em}
  #matches .mode-switch button{font-size:11px}
 }
 
+
+/* Premium sports editorial system and fan-zone components */
+:root{--surface-deep:#0b1a26;--lime:#7af0a7;--lime-dark:#27bd78;--cyan:#83d9f5}
+.site-header{background:radial-gradient(ellipse at 50% 120%,rgba(64,198,130,.18),transparent 55%),linear-gradient(115deg,#071722,#10323c 55%,#071722)}
+nav{position:sticky;top:0;z-index:20}
+nav button{font-weight:750}
+.hero{position:relative;overflow:hidden}
+.hero:after{content:"⚽";position:absolute;right:5%;top:10%;font-size:clamp(70px,13vw,150px);opacity:.08;transform:rotate(-18deg);pointer-events:none}
+.daily-matches{border-color:rgba(122,240,167,.3)}
+.news-preview{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.fun-hero{position:relative;overflow:hidden;padding:clamp(24px,5vw,42px);border-radius:24px;background:radial-gradient(circle at 85% 20%,rgba(125,230,174,.22),transparent 30%),linear-gradient(125deg,#174b3c,#102c3c 72%);border:1px solid rgba(122,240,167,.35);box-shadow:0 20px 50px rgba(0,0,0,.22)}
+.fun-hero:after{content:"⚽";position:absolute;right:5%;bottom:-38px;font-size:clamp(100px,18vw,190px);opacity:.1;transform:rotate(-20deg)}
+.eyebrow,.card-kicker{font-size:11px;font-weight:900;letter-spacing:.16em;color:var(--lime)}
+.fun-hero h2{font-size:clamp(27px,5vw,40px);max-width:620px;margin:12px 0}
+.fun-hero p{max-width:580px;color:#d0e7dc}
+.fun-hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;position:relative;z-index:1}
+.secondary-button{background:#193747;color:#edf7f8;border:1px solid #426274;box-shadow:none}
+.fun-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.fun-stat{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;padding:15px;background:linear-gradient(145deg,#142f3e,#0e202e);border:1px solid var(--line);border-radius:16px}
+.fun-stat>span{grid-row:span 2;font-size:25px}
+.fun-stat strong{font-size:23px;color:var(--lime);line-height:1.1}
+.fun-stat small{font-size:11px}
+.fun-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;align-items:stretch}
+.fun-grid .card{margin:0}
+.quiz-card h3,.riddle-card h3,.achievement-card h3,.runner-promo h3{margin:9px 0}
+.quiz-options{display:grid;gap:9px;margin-top:18px}
+.quiz-option{background:#193747;color:#edf7f8;border:1px solid #426274;text-align:left;box-shadow:none;min-height:48px}
+.quiz-option.correct{background:#174d38;color:#b9ffd1;border-color:#65e69b}
+.quiz-option.incorrect{background:#4b2930;color:#ffd9df;border-color:#d97886}
+.quiz-option:disabled{opacity:1}
+.quiz-feedback{min-height:25px;color:#bdebd0;font-weight:650}
+.quiz-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px}
+.quiz-footer button{padding:9px 12px}
+.riddle-card{display:flex;flex-direction:column}
+.riddle-ball{font-size:42px;margin:14px 0 4px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.2))}
+.riddle-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.riddle-actions button{flex:1;padding:10px}
+.achievement-card{margin-top:14px;display:grid;gap:10px}
+.achievement-progress{height:10px;background:#203947;border-radius:20px;overflow:hidden}
+.achievement-progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--lime-dark),var(--lime));border-radius:20px;transition:width .3s ease}
+.achievement-card p{margin:0}
+.runner-promo{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.runner-promo p{margin:4px 0 0}
+.ad-placeholder,.ad{display:none!important}
+@media(max-width:700px){.fun-grid{grid-template-columns:1fr}.fun-stats{gap:7px}.fun-stat{padding:11px 8px;column-gap:6px}.fun-stat>span{font-size:21px}.fun-stat strong{font-size:20px}.fun-stat small{font-size:10px}.news-preview{display:block}}
+@media(max-width:380px){.fun-stats{grid-template-columns:1fr}.fun-stat{grid-template-columns:32px 1fr}.fun-stat>span{font-size:23px}}
+
 </style>
 </head>
 <body>
@@ -410,6 +457,7 @@ footer{letter-spacing:.04em}
 <button onclick="go('tables')">📊 Таблицы</button>
 <button onclick="openMatches('favorites')">⭐ Избранное</button>
 <button onclick="go('news')">📰 Новости</button>
+<button onclick="go('fun')">🎮 Фан-зона</button>
 </nav>
 
 <main>
@@ -420,7 +468,7 @@ footer{letter-spacing:.04em}
 <p>Матчи, результаты и турнирные таблицы в одном месте.</p>
 <button onclick="go('matches')">Смотреть матчи</button>
 </div>
-<div class="ad ad-placeholder" aria-label="Рекламное место: верхняя часть главной страницы"><span>Рекламное место</span><small>Здесь появится объявление после подключения РСЯ</small></div>
+
 <div class="card daily-matches">
 <h2>⚽ Матчи сегодня</h2>
 <p class="muted">Расписание на сегодня по московскому времени.</p>
@@ -441,7 +489,7 @@ footer{letter-spacing:.04em}
 <button data-move="jump" style="touch-action:none">⬆ Прыжок</button></div>
 <p class="muted">На телефоне удерживай стрелки и нажимай прыжок. На компьютере — стрелки и пробел.</p>
 </div>
-<div class="ad ad-placeholder" aria-label="Рекламное место: между игрой и чемпионатами"><span>Рекламное место</span><small>Объявление не загружается до одобрения сайта в РСЯ</small></div>
+
 <div class="card news-preview">
 <h2>📰 Футбольные новости</h2>
 <p class="muted">Свежие публикации из официальных спортивных источников.</p>
@@ -477,7 +525,7 @@ footer{letter-spacing:.04em}
 <p id="matchSummary" class="match-summary" aria-live="polite">Загрузка расписания...</p>
 <div id="matchList" class="match-list" aria-live="polite"></div>
 <p id="matchFilterEmpty" class="muted" hidden></p>
-<div class="ad ad-placeholder" aria-label="Рекламное место: после списка матчей"><span>Рекламное место</span><small>Здесь может размещаться реклама спортивных партнёров</small></div>
+
 </section>
 
 <section id="leagues" hidden>
@@ -511,7 +559,53 @@ footer{letter-spacing:.04em}
 <div class="card"><h3>Последние заголовки</h3><div id="newsFeed" aria-live="polite">Загрузка новостей...</div></div>
 </section>
 
-<div class="ad">Место для рекламы</div>
+<section id="fun" hidden>
+ <div class="fun-hero">
+  <span class="eyebrow">FOOTBALL GAME · FAN ZONE</span>
+  <h2>Футбол — это больше, чем счёт</h2>
+  <p>Проверь знания, разгадай футбольную загадку и собирай личные достижения.</p>
+  <div class="fun-hero-actions">
+   <button onclick="startDailyQuiz()">Начать викторину</button>
+   <button class="secondary-button" onclick="go('home')">На главную</button>
+  </div>
+ </div>
+ <div class="fun-stats">
+  <article class="fun-stat"><span>🏅</span><strong id="quizBest">0</strong><small>Верных ответов</small></article>
+  <article class="fun-stat"><span>🔥</span><strong id="quizStreak">0</strong><small>Дней подряд</small></article>
+  <article class="fun-stat"><span>⚽</span><strong id="quizPlayed">0</strong><small>Дней с викториной</small></article>
+ </div>
+ <div class="fun-grid">
+  <article class="card quiz-card">
+   <div class="card-kicker">ВОПРОС ДНЯ</div>
+   <h3 id="quizQuestion">Загружаем вопрос…</h3>
+   <div id="quizOptions" class="quiz-options"></div>
+   <p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p>
+   <div class="quiz-footer"><span id="quizProgress" class="muted">Ежедневное задание</span><button id="quizNext" onclick="startDailyQuiz()" hidden>Обновить</button></div>
+  </article>
+  <article class="card riddle-card">
+   <div class="card-kicker">ФУТБОЛЬНАЯ ЗАГАДКА</div>
+   <div class="riddle-ball">⚽</div>
+   <h3>Угадай клуб</h3>
+   <p id="riddleText">Я играю на стадионе «Энфилд». Мои болельщики поют You'll Never Walk Alone. Кто я?</p>
+   <div class="riddle-actions">
+    <button onclick="revealRiddle()">Показать ответ</button>
+    <button class="secondary-button" onclick="nextRiddle()">Другая загадка</button>
+   </div>
+   <p id="riddleAnswer" class="quiz-feedback" aria-live="polite"></p>
+  </article>
+ </div>
+ <article class="card achievement-card">
+  <div><div class="card-kicker">ТВОЙ ПРОГРЕСС</div><h3>Каждый день становишься сильнее</h3><p class="muted">Результаты викторин сохраняются только на этом устройстве.</p></div>
+  <div class="achievement-progress"><div id="achievementFill"></div></div>
+  <p id="achievementText" class="muted">Ответь на вопрос дня, чтобы начать собирать достижения.</p>
+ </article>
+ <div class="card runner-promo">
+  <div><div class="card-kicker">МИНИ-ИГРА</div><h3>Football Runner</h3><p class="muted">Проверь реакцию на футбольном поле.</p></div>
+  <button onclick="go('home')">Играть на главной</button>
+ </div>
+</section>
+
+
 <footer>© 2026 Football Game</footer>
 </main>
 
@@ -519,7 +613,7 @@ footer{letter-spacing:.04em}
 "use strict";
 
 const API="https://football-game-api.r6wz46hwnp-369.workers.dev";
-const sections=["home","matches","leagues","live","tables","news"];
+const sections=["home","matches","leagues","live","tables","news","fun"];
 
 const $=id=>document.getElementById(id);
 
@@ -561,6 +655,7 @@ function go(id, updateHistory=true){
  window.scrollTo(0,0);
  if(id==="matches") loadMatches();
  if(id==="leagues") loadLeagues();
+ if(id==="fun") renderFanZone();
 }
 
 function restoreSection(){
@@ -868,6 +963,78 @@ async function loadNewsFeed(){
   if(!el.children.length)el.textContent="Новости пока недоступны.";
  }catch(e){el.textContent="Не удалось загрузить ленту. Попробуй позже.";}
 }
+
+/* Ежедневная фан-зона: вопросы меняются по дате, прогресс хранится локально. */
+const dailyQuestions=[
+ {q:"Как называется главный клубный турнир Европы?",o:["Лига чемпионов УЕФА","Лига наций","Кубок конфедераций"],a:0,why:"Лига чемпионов УЕФА — главный ежегодный клубный турнир Европы."},
+ {q:"Сколько игроков одной команды обычно находится на поле в начале матча?",o:["9","10","11"],a:2,why:"В стартовом составе команды на поле 11 футболистов."},
+ {q:"Как называется удар с 11-метровой отметки?",o:["Угловой","Пенальти","Аут"],a:1,why:"Пенальти назначается с 11-метровой отметки."},
+ {q:"Сколько минут длится основное время футбольного матча без добавленного времени?",o:["80","90","100"],a:1,why:"Основное время состоит из двух таймов по 45 минут."},
+ {q:"Какой цвет карточки означает удаление игрока?",o:["Жёлтый","Синий","Красный"],a:2,why:"Красная карточка означает удаление игрока."},
+ {q:"Как называется ситуация, когда игрок находится ближе к воротам соперника, чем мяч и предпоследний соперник, в момент передачи с учётом правил?",o:["Офсайд","Корнер","Свободный удар"],a:0,why:"Это положение вне игры — офсайд. Само положение не всегда является нарушением."},
+ {q:"Как называется вратарь по-английски?",o:["Forward","Goalkeeper","Defender"],a:1,why:"Goalkeeper — вратарь."}
+];
+const riddles=[
+ {q:"Я играю на стадионе «Энфилд». Мои болельщики поют You'll Never Walk Alone. Кто я?",a:"Ливерпуль"},
+ {q:"Мой стадион — «Сантьяго Бернабеу», а на эмблеме корона. Кто я?",a:"Реал Мадрид"},
+ {q:"Мой домашний стадион — «Камп Ноу», а мои цвета — сине-гранатовые. Кто я?",a:"Барселона"},
+ {q:"Мой стадион — «Альянц Арена», а клубный символ — красный круглый знак. Кто я?",a:"Бавария"},
+ {q:"Я лондонский клуб, играю на «Эмирейтс» и известен прозвищем «канониры». Кто я?",a:"Арсенал"}
+];
+const quizDate=()=>formatDate(new Date());
+function readQuizStats(){try{return JSON.parse(localStorage.getItem("fgQuizStats")||"{}")||{};}catch(e){return {};}}
+function writeQuizStats(data){try{localStorage.setItem("fgQuizStats",JSON.stringify(data));}catch(e){}}
+function renderFanZone(){
+ const stats=readQuizStats();
+ $("quizBest").textContent=Number(stats.correct||0);
+ $("quizPlayed").textContent=Number(stats.played||0);
+ $("quizStreak").textContent=Number(stats.streak||0);
+ const done=stats.lastDate===quizDate();
+ const q=dailyQuestions[Math.floor(new Date(quizDate()+"T12:00:00").getTime()/86400000)%dailyQuestions.length];
+ $("quizQuestion").textContent=q.q;
+ $("quizOptions").replaceChildren();
+ q.o.forEach((option,index)=>{
+  const button=document.createElement("button");button.className="quiz-option";button.textContent=option;
+  button.disabled=done;button.onclick=()=>answerDailyQuiz(index);$("quizOptions").append(button);
+ });
+ $("quizFeedback").textContent=done?(stats.lastCorrect?"Верно! "+q.why:"Викторина на сегодня уже пройдена. Возвращайся завтра!"):"Выбери один ответ.";
+ $("quizProgress").textContent=done?"Сегодня выполнено":"Один новый вопрос каждый день";
+ $("quizNext").hidden=true;
+ $("achievementFill").style.width=Math.min(100,(Number(stats.correct||0)/10)*100)+"%";
+ $("achievementText").textContent=Number(stats.correct||0)>=10?"Достижение открыто: Футбольный знаток!":"До достижения «Футбольный знаток»: "+Math.max(0,10-Number(stats.correct||0))+" верных ответов.";
+ const r=riddles[Math.floor(new Date(quizDate()+"T12:00:00").getTime()/86400000)%riddles.length];
+ $("riddleText").textContent=r.q;$("riddleAnswer").textContent="";$("riddleAnswer").dataset.answer=r.a;
+}
+function answerDailyQuiz(index){
+ const stats=readQuizStats(),today=quizDate();
+ if(stats.lastDate===today)return;
+ const q=dailyQuestions[Math.floor(new Date(today+"T12:00:00").getTime()/86400000)%dailyQuestions.length];
+ const correct=index===q.a;
+ stats.played=Number(stats.played||0)+1;
+ if(correct)stats.correct=Number(stats.correct||0)+1;
+ const yesterday=addDays(today,-1);
+ stats.streak=correct?(stats.lastDate===yesterday?Number(stats.streak||0)+1:1):0;
+ stats.lastDate=today;stats.lastCorrect=correct;
+ writeQuizStats(stats);
+ document.querySelectorAll(".quiz-option").forEach((button,i)=>{
+  button.disabled=true;
+  if(i===q.a)button.classList.add("correct");
+  else if(i===index)button.classList.add("incorrect");
+ });
+ $("quizFeedback").textContent=(correct?"Правильно! ":"Не совсем. ")+q.why;
+ $("quizProgress").textContent="Ответ принят · до завтра!";
+ $("quizBest").textContent=stats.correct;$("quizPlayed").textContent=stats.played;$("quizStreak").textContent=stats.streak;
+ $("achievementFill").style.width=Math.min(100,(stats.correct/10)*100)+"%";
+ $("achievementText").textContent=stats.correct>=10?"Достижение открыто: Футбольный знаток!":"До достижения «Футбольный знаток»: "+(10-stats.correct)+" верных ответов.";
+}
+function startDailyQuiz(){renderFanZone();document.querySelector(".quiz-card")?.scrollIntoView({behavior:"smooth",block:"center"});}
+function revealRiddle(){$("riddleAnswer").textContent="Ответ: "+$("riddleAnswer").dataset.answer;}
+function nextRiddle(){
+ const current=$("riddleText").textContent;
+ const choices=riddles.filter(x=>x.q!==current);const r=choices[Math.floor(Math.random()*choices.length)];
+ $("riddleText").textContent=r.q;$("riddleAnswer").dataset.answer=r.a;$("riddleAnswer").textContent="";
+}
+
 loadNewsFeed();
 setInterval(updateCountdowns,15000);
 const today=formatDate(new Date());
