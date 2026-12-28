@@ -1,5 +1,9 @@
 name: Update football news
 on:
+  push:
+    paths:
+      - '.github/workflows/football-news-auto.yml'
+      - 'scripts/update-news.py'
   workflow_dispatch:
   schedule:
     - cron: '17 */3 * * *'
