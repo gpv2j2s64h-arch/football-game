@@ -497,6 +497,10 @@ nav button{font-weight:750}
 .club-fact strong{display:block;color:#55ef83;font-size:18px}
 @media(max-width:520px){.club-grid{grid-template-columns:1fr}}
 
+
+.share-status{min-height:1.5em;margin:8px 0 0;color:#c9f5d9;font-size:13px}
+.share-button{background:#183344;color:#e5f1f5;border:1px solid #6b9b84;box-shadow:none}
+.share-button:hover{background:#24533f}
 </style>
 </head>
 <body>
@@ -530,7 +534,8 @@ nav button{font-weight:750}
 <div class="hero">
 <h2>Мир футбола</h2>
 <p>Матчи, результаты и турнирные таблицы в одном месте.</p>
-<button onclick="go('matches')">Смотреть матчи</button>
+<div class="actions"><button onclick="go('matches')">Смотреть матчи</button><button type="button" class="share-button" onclick="shareSite()">↗ Поделиться сайтом</button></div>
+<p id="shareStatus" class="share-status" role="status" aria-live="polite"></p>
 </div>
 
 <div class="card daily-matches">
@@ -719,6 +724,22 @@ function toggleMenu(){
  const nav=$("siteMenu");nav.hidden=!nav.hidden;$("menuToggle").setAttribute("aria-expanded",String(!nav.hidden));
 }
 function openMatches(m){go("matches");setMode(m);}
+async function shareSite(){
+ const url="https://gpv2j2s64h-arch.github.io/football-game/";
+ const shareData={title:"Football Game — Футбольный портал",text:"Матчи, результаты, новости и футбольная фан-зона.",url};
+ const status=$("shareStatus");
+ if(navigator.share){
+  try{await navigator.share(shareData);if(status)status.textContent="Спасибо, что делишься Football Game!";return;}
+  catch(error){if(error&&error.name==="AbortError")return;}
+ }
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(url);if(status)status.textContent="Ссылка на сайт скопирована. Отправь её друзьям!";return;}
+  const field=document.createElement("textarea");field.value=url;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();
+  const copied=document.execCommand("copy");field.remove();
+  if(status)status.textContent=copied?"Ссылка на сайт скопирована. Отправь её друзьям!":"Скопируй ссылку на сайт: "+url;
+ }catch(error){if(status)status.textContent="Ссылка на сайт: "+url;}
+}
+
 let goals=0,shots=0;
 function kick(direction){
  const keeper=Math.floor(Math.random()*3);shots++;
