@@ -478,6 +478,9 @@ nav button{font-weight:750}
 .club-card h3{margin:0;font-size:16px}
 .club-card p{margin:0}
 .club-card button{width:100%;margin-top:auto}
+.club-card .club-favorite-button,.club-details .club-favorite-button{background:#183344;color:#e5f1f5;border:1px solid #477664;box-shadow:none}
+.club-card .club-favorite-button[aria-pressed="true"],.club-details .club-favorite-button[aria-pressed="true"]{background:rgba(112,240,162,.14);color:#a0ffc1;border-color:var(--accent)}
+.club-favorite-button{min-height:42px}
 .club-details{margin-top:16px}
 .club-detail-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .club-detail-head img{width:72px;height:72px;object-fit:contain}
@@ -599,6 +602,7 @@ nav button{font-weight:750}
  </select>
  <label for="clubSearch">Поиск клуба</label>
  <input id="clubSearch" type="search" placeholder="Название команды..." oninput="filterClubDirectory()">
+ <button id="clubFavoritesToggle" type="button" class="secondary-button" aria-pressed="false" onclick="toggleClubFavoritesFilter()">☆ Показать избранные клубы</button>
  <p id="clubCount" class="muted" aria-live="polite">Выбери чемпионат.</p>
 </div>
 <div id="clubDirectory" class="club-grid" aria-live="polite"></div>
@@ -978,6 +982,28 @@ async function loadStandings(code){
 
 let clubDirectoryItems=[];
 let selectedClubCode="";
+let showOnlyFavoriteClubs=false;
+function readFavoriteClubs(){
+ try{const value=JSON.parse(localStorage.getItem("fgFavoriteClubs")||"[]");return Array.isArray(value)?value.filter(x=>typeof x==="string"):[];}catch(error){return [];}
+}
+function clubFavoriteKey(item){
+ const id=item?.team?.id;
+ return String(id!=null?id:(selectedClubCode+":"+(item?.team?.name||"")));
+}
+function isFavoriteClub(item){return readFavoriteClubs().includes(clubFavoriteKey(item));}
+function toggleFavoriteClub(item){
+ const key=clubFavoriteKey(item),favorites=readFavoriteClubs(),next=favorites.includes(key)?favorites.filter(x=>x!==key):[...favorites,key];
+ try{localStorage.setItem("fgFavoriteClubs",JSON.stringify(next));}catch(error){}
+ renderClubDirectory();
+ const detail=$( "clubDetails" );
+ if(detail&&!detail.hidden&&detail.dataset.clubKey===key)showClubDetails(clubDirectoryItems.findIndex(x=>clubFavoriteKey(x)===key));
+}
+function toggleClubFavoritesFilter(){
+ showOnlyFavoriteClubs=!showOnlyFavoriteClubs;
+ const button=$("clubFavoritesToggle");
+ if(button){button.setAttribute("aria-pressed",String(showOnlyFavoriteClubs));button.textContent=showOnlyFavoriteClubs?"★ Показать все клубы":"☆ Показать избранные клубы";}
+ renderClubDirectory();
+}
 async function loadClubs(){
  await loadLeagues();
  const source=$("leagueSelect"),target=$("clubsCompetition");
@@ -1012,7 +1038,7 @@ function filterClubDirectory(){
 }
 function renderClubDirectory(){
  const grid=$("clubDirectory"),count=$("clubCount"),query=String($("clubSearch")?.value||"").toLocaleLowerCase("ru").trim();
- const items=clubDirectoryItems.filter(item=>String(item.team.name||"").toLocaleLowerCase("ru").includes(query));
+ const items=clubDirectoryItems.filter(item=>String(item.team.name||"").toLocaleLowerCase("ru").includes(query)&&(!showOnlyFavoriteClubs||isFavoriteClub(item)));
  grid.replaceChildren();
  items.forEach(item=>{
   const card=document.createElement("article");card.className="card club-card";
@@ -1021,11 +1047,12 @@ function renderClubDirectory(){
   if(crestUrl){const img=document.createElement("img");img.src=crestUrl;img.alt="";img.loading="lazy";head.append(img);}
   const title=document.createElement("h3");title.textContent=item.team.name;head.append(title);card.append(head);
   const position=document.createElement("p");position.className="muted";position.textContent="Место: "+(item.position??"—")+" · Очки: "+(item.points??"—");card.append(position);
+  const favorite=document.createElement("button");favorite.type="button";favorite.className="club-favorite-button";favorite.setAttribute("aria-pressed",String(isFavoriteClub(item)));favorite.textContent=isFavoriteClub(item)?"★ В избранном":"☆ В избранное";favorite.addEventListener("click",()=>toggleFavoriteClub(item));card.append(favorite);
   const button=document.createElement("button");button.type="button";button.textContent="Профиль клуба";button.addEventListener("click",()=>showClubDetails(clubDirectoryItems.indexOf(item)));card.append(button);
   grid.append(card);
  });
- count.textContent="Клубов: "+items.length+(query?" · найдено по запросу":"");
- if(!items.length)grid.textContent=query?"Клубы не найдены. Измени запрос.":"В таблице этого чемпионата пока нет списка команд.";
+ count.textContent=(showOnlyFavoriteClubs?"Избранных клубов: ":"Клубов: ")+items.length+(query?" · найдено по запросу":"");
+ if(!items.length)grid.textContent=showOnlyFavoriteClubs?"В этом чемпионате пока нет избранных клубов. Добавляй команды в избранное кнопкой со звёздочкой.":query?"Клубы не найдены. Измени запрос.":"В таблице этого чемпионата пока нет списка команд.";
 }
 function safeImageUrl(value){
  try{const url=new URL(value||"");return url.protocol==="https:"?url.href:"";}catch(e){return "";}
@@ -1033,7 +1060,8 @@ function safeImageUrl(value){
 function showClubDetails(index){
  const item=clubDirectoryItems[index];if(!item)return;
  const team=item.team,el=$("clubDetails"),crest=safeImageUrl(team.crest),website=safeImageUrl(team.website);
- el.replaceChildren();el.hidden=false;
+ el.replaceChildren();el.hidden=false;el.dataset.clubKey=clubFavoriteKey(item);
+ const favorite=document.createElement("button");favorite.type="button";favorite.className="club-favorite-button";favorite.setAttribute("aria-pressed",String(isFavoriteClub(item)));favorite.textContent=isFavoriteClub(item)?"★ Убрать из избранного":"☆ Добавить в избранное";favorite.addEventListener("click",()=>toggleFavoriteClub(item));el.append(favorite);
  const head=document.createElement("div");head.className="club-detail-head";
  if(crest){const img=document.createElement("img");img.src=crest;img.alt="Эмблема "+team.name;head.append(img);}
  const heading=document.createElement("div");const title=document.createElement("h3");title.textContent=team.name;heading.append(title);
