@@ -807,26 +807,36 @@ async function loadNewsFeed(){
  const el=$("newsFeed");
  try{
   let items=[];
-  try { const res=await fetch("./news-feed.json?v=3",{cache:"no-store"}); if(res.ok) items=await res.json(); } catch(e) {}
-  if(!Array.isArray(items)||!items.length) items=JSON.parse(document.getElementById("embeddedNews").textContent||"[]");
+  try{const res=await fetch("./news-feed.json?v=4",{cache:"no-store"});if(res.ok)items=await res.json();}catch(e){}
+  if(!Array.isArray(items)||!items.length)items=JSON.parse($("embeddedNews").textContent||"[]");
   el.replaceChildren();
-  if(!Array.isArray(items)||!items.length){el.textContent="Новости пока не обновлены. Загляни позже.";return;}
-  const normalize=s=>String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
+  const norm=s=>String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
   const seen=new Set();
   for(const item of items){
    if(!item||typeof item.title!=="string")continue;
-   const sourceName=normalize(item.source);
-   const clean=s=>{let n=normalize(s);if(sourceName&&n.endsWith(" "+sourceName))n=n.slice(0,-sourceName.length).trim();return n;};
-   const key=clean(item.title);
-   if(!key||seen.has(key))continue;
-   seen.add(key);
-   const row=document.createElement("article");row.className="card";
-   const title=document.createElement("h3");title.textContent=item.title;row.append(title);
-   if(typeof item.summary==="string"&&item.summary.trim()&&clean(item.summary)!==key && clean(item.summary)!==""){
-    const summary=document.createElement("p");summary.textContent=item.summary;row.append(summary);
+   const source=String(item.source||"").trim();
+   let headline=item.title.trim();
+   if(source){
+    for(const sep of [" - "," — "," – "]){
+     if(headline.toLowerCase().endsWith((sep+source).toLowerCase())){headline=headline.slice(0,-(sep+source).length).trim();break;}
+    }
    }
-   const source=document.createElement("small");source.textContent=[item.source,item.date?new Date(item.date).toLocaleDateString("ru-RU"):""].filter(Boolean).join(" · ");row.append(source);
-
+   const key=norm(headline);if(!key||seen.has(key))continue;seen.add(key);
+   const row=document.createElement("article");row.className="card news-card";
+   const title=document.createElement("h3");title.textContent=headline;row.append(title);
+   const summary=String(item.summary||"").trim();
+   if(summary&&norm(summary)!==key&&norm(summary)!==norm(item.title)&&!norm(summary).startsWith(key+" ")){
+    const p=document.createElement("p");p.textContent=summary;row.append(p);
+   }
+   const meta=document.createElement("p");meta.className="muted";
+   const date=new Date(item.date||"");
+   meta.textContent=[source,Number.isNaN(date.getTime())?"":date.toLocaleDateString("ru-RU")].filter(Boolean).join(" · ");row.append(meta);
+   try{
+    const url=new URL(item.url);
+    if(url.protocol==="https:"||url.protocol==="http:"){
+     const link=document.createElement("a");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Читать полностью ↗";row.append(link);
+    }
+   }catch(e){}
    el.append(row);
   }
   if(!el.children.length)el.textContent="Новости пока недоступны.";
