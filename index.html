@@ -1509,9 +1509,28 @@ async function loadNewsFeed(){
    const title=document.createElement("h3");title.textContent=headline;row.append(title);
    const summary=String(item.summary||"").trim();
    if(summary&&norm(summary)!==key&&norm(summary)!==norm(item.title)&&!norm(summary).startsWith(key+" ")){const p=document.createElement("p");p.textContent=summary;row.append(p);}
-   const meta=document.createElement("p");meta.className="muted";const date=new Date(item.date||"");meta.textContent=[source,Number.isNaN(date.getTime())?"":date.toLocaleDateString("ru-RU")].filter(Boolean).join(" · ");row.append(meta);
-   try{const url=new URL(item.url);if(url.protocol==="https:"){const link=document.createElement("a");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Читать полностью ↗";row.append(link);}}catch(e){}
+   const meta=document.createElement("p");meta.className="muted";
+   const date=new Date(item.date||"");
+   if(!Number.isNaN(date.getTime())){
+    const time=document.createElement("time");time.dateTime=date.toISOString();time.textContent=date.toLocaleDateString("ru-RU");meta.append(time);
+   }
+   if(source){if(meta.childNodes.length)meta.append(" · ");meta.append(document.createTextNode(source));}
+   if(meta.childNodes.length)row.append(meta);
+   try{const url=new URL(item.url);if(url.protocol==="https:"){
+    const link=document.createElement("a");link.href=url.href;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Читать полностью ↗";row.append(link);
+    row.dataset.articleUrl=url.href;
+   }}catch(e){}
    el.append(row);
+  }
+  const schemaId="newsItemListSchema";
+  document.getElementById(schemaId)?.remove();
+  const schemaItems=[...el.querySelectorAll(".news-card")].map((card,index)=>({
+   "@type":"ListItem",position:index+1,name:card.querySelector("h3")?.textContent||"",url:card.dataset.articleUrl||""
+  })).filter(item=>item.name&&item.url);
+  if(schemaItems.length){
+   const schema=document.createElement("script");schema.id=schemaId;schema.type="application/ld+json";
+   schema.textContent=JSON.stringify({"@context":"https://schema.org","@type":"ItemList","name":"Футбольные новости Football Game","itemListElement":schemaItems});
+   document.head.append(schema);
   }
   if(!el.children.length)el.textContent="Новости пока недоступны.";
   const search=$("newsSearch"),count=$("newsCount"),empty=$("newsEmpty");
