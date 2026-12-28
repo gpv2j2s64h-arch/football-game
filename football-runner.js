@@ -1,18 +1,18 @@
 (()=>{const c=document.getElementById('pitchGame'),g=c.getContext('2d'),W=800,H=360;
 let keys={},p,coins,blocks,spikes,score,level,cam,state='ready',last=0,won=false;
-const ground=300;let enemies=[],lives=3,shield=0,hitCooldown=0,bonus=[];
-function reset(){p={x:35,y:240,w:30,h:42,vy:0,ground:false};score=0;level=1;lives=3;shield=0;hitCooldown=0;setup();state='ready';hud();draw();}
+const ground=300;let enemies=[],lives=3,shield=0,hitCooldown=0,spikeRecovery=0,bonus=[];
+function reset(){p={x:35,y:240,w:30,h:42,vy:0,ground:false};score=0;level=1;lives=3;shield=0;hitCooldown=0;spikeRecovery=0;setup();state='ready';hud();draw();}
 function setup(){cam=0;p.x=35;p.y=240;p.vy=0;keys={};const enemySpots=[390,600,820,1040,1260];if(level>=4)enemySpots.push(520,930);if(level>=6)enemySpots.push(1370,1160);enemies=enemySpots.map((x,i)=>({x,base:x,dir:i%2?-1:1,phase:i}));bonus=[{x:650,y:265,taken:false},{x:1200,y:265,taken:false}];coins=[170,245,380,480,620,740,880,1010,1150,1300,1450,1580,1740,1870,1990].map((x,i)=>({x,y:i%3===0?215:255,taken:false}));blocks=[{x:250,y:260,w:48,h:40},{x:310,y:260,w:48,h:40},{x:540,y:230,w:95,h:18},{x:680,y:255,w:55,h:45},{x:800,y:255,w:55,h:45},{x:970,y:225,w:100,h:18},{x:1110,y:255,w:55,h:45},{x:1240,y:255,w:55,h:45},{x:1400,y:225,w:95,h:18},{x:1690,y:255,w:55,h:45},{x:1800,y:225,w:95,h:18},{x:1935,y:255,w:55,h:45}];spikes=[360,455,735,905,1080,1330].map((x,i)=>({x:x+(level>=3&&i%2?25:0),w:level>=4?34:28}));if(level>=4)spikes.push({x:585,w:28},{x:1180,w:32});if(level>=6)spikes.push({x:780,w:32},{x:1450,w:32});if(level>=8)spikes.push({x:1550,w:30});spikes.push({x:1760,w:36},{x:1885,w:42});}
 function hud(){document.getElementById('gameHud').textContent='Уровень '+level+' · Мячи: '+score+' · Жизни: '+lives+' · Сложность: '+(level<=2?'Средняя':level<=4?'Высокая':'Эксперт')+(state==='win'?' · ПРОЙДЕН!':'');}
 function msg(t){document.getElementById('gameMsg').textContent=t;}
 function start(){
  if(state==='win'){
   level++;
-  score=0;lives=3;shield=0;hitCooldown=0;
+  score=0;lives=3;shield=0;hitCooldown=0;spikeRecovery=0;
   setup();
   msg('Начался уровень '+level+'! Препятствий стало больше.');
  }else if(state==='lost'){
-  score=0;lives=3;shield=0;hitCooldown=0;
+  score=0;lives=3;shield=0;hitCooldown=0;spikeRecovery=0;
   setup();
   msg('Повторяем уровень '+level+'. Попробуй ещё раз!');
  }else{
@@ -23,13 +23,13 @@ function start(){
  document.getElementById('gameStart').textContent='Перезапустить';
 }
 function jump(){if(state==='play'&&p.ground){p.vy=-11;p.ground=false;}}
-function update(dt){let speed=3.6+Math.min(level-1,7)*.16;let dx=((keys.right?1:0)-(keys.left?1:0))*speed*dt;
+function update(dt){let speed=3.6+Math.min(level-1,7)*.16;spikeRecovery=Math.max(0,spikeRecovery-dt);let dx=spikeRecovery>0?0:((keys.right?1:0)-(keys.left?1:0))*speed*dt;
 p.x=Math.max(0,Math.min(2110,p.x+dx));for(const b of blocks){if(p.x<b.x+b.w&&p.x+p.w>b.x&&p.y<b.y+b.h&&p.y+p.h>b.y){if(dx>0)p.x=b.x-p.w;else if(dx<0)p.x=b.x+b.w;}}
 let old=p.y;p.vy+=.54*dt;p.y+=p.vy*dt;p.ground=false;
 for(const b of blocks){if(p.x<b.x+b.w&&p.x+p.w>b.x){if(old+p.h<=b.y&&p.y+p.h>=b.y&&p.vy>=0){p.y=b.y-p.h;p.vy=0;p.ground=true;}else if(old>=b.y+b.h&&p.y<=b.y+b.h&&p.vy<0){p.y=b.y+b.h;p.vy=0;}}}
 if(p.y+p.h>=ground){p.y=ground-p.h;p.vy=0;p.ground=true;}
 for(const b of coins){if(!b.taken&&Math.abs(p.x+15-b.x)<25&&Math.abs(p.y+21-b.y)<28){b.taken=true;score++;hud();}}
-shield=Math.max(0,shield-dt);hitCooldown=Math.max(0,hitCooldown-dt);for(const h of spikes){if(p.x+p.w>h.x&&p.x<h.x+h.w&&p.y+p.h>ground-25){if(shield<=0&&hitCooldown<=0){lives--;hud();if(lives<=0){state='lost';keys={};msg('Игра окончена: шипы! Попробуй ещё раз.');document.getElementById('gameStart').textContent='Играть снова';return;}p.x=Math.max(35,p.x-125);p.y=ground-p.h;p.vy=0;hitCooldown=38;msg('Шипы! Потеряна жизнь. Отступи и перепрыгни препятствие.');}break;}}
+shield=Math.max(0,shield-dt);hitCooldown=Math.max(0,hitCooldown-dt);for(const h of spikes){if(p.x+p.w>h.x&&p.x<h.x+h.w&&p.y+p.h>ground-25){if(shield<=0&&hitCooldown<=0){lives--;hud();if(lives<=0){state='lost';keys={};msg('Игра окончена: шипы! Попробуй ещё раз.');document.getElementById('gameStart').textContent='Играть снова';return;}p.x=Math.max(35,p.x-125);p.y=ground-p.h;p.vy=0;hitCooldown=100;spikeRecovery=75;keys={};p.x=Math.max(35,p.x-45);msg('Шипы! Потеряна жизнь. Есть время восстановиться — затем продолжай путь.');}break;}}
 for(const b of bonus){if(!b.taken&&Math.abs(p.x+15-b.x)<25&&Math.abs(p.y+21-b.y)<28){b.taken=true;shield=120;msg('Щит активирован на короткое время!');}}
 for(const e of enemies){e.x+=e.dir*(1.4+Math.min(level-1,8)*.22)*dt;const patrol=34+Math.min(level-1,8)*4;if(e.x>e.base+patrol||e.x<e.base-patrol)e.dir*=-1;
 if(p.x<e.x+27&&p.x+p.w>e.x&&p.y<ground&&p.y+p.h>ground-28){
@@ -56,7 +56,7 @@ if(state!=='play'){rect(0,0,W,H,'rgba(15,35,45,.28)');}}
 function frame(t){let dt=last?Math.min(2,(t-last)/16.67):1;last=t;if(state==='play'&&!document.hidden)update(dt);draw();requestAnimationFrame(frame);}
 document.getElementById('gameStart').onclick=()=>{
  if(state==='play'){
-  score=0;lives=3;shield=0;hitCooldown=0;setup();state='ready';hud();
+  score=0;lives=3;shield=0;hitCooldown=0;spikeRecovery=0;setup();state='ready';hud();
  }
  start();
 };
