@@ -344,6 +344,49 @@ footer{letter-spacing:.04em}
 #newsFeed .news-card a:hover{text-decoration:underline}
 
 #newsFeed .news-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#0b1821}
+
+/* Обновлённый раздел расписания: компактная мобильная сетка и читаемые карточки */
+#matches .schedule-filters{padding:18px;background:rgba(16,34,48,.72);border:1px solid var(--line);border-radius:18px}
+#matches .date-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#matches label{margin:8px 0 4px}
+#matches input,#matches select{margin:5px 0 13px;min-height:50px}
+#matches .schedule-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:5px}
+#matches .schedule-actions button{min-height:48px}
+#matches .mode-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 10px}
+#matches .mode-switch button{min-height:48px;padding:10px 8px;background:#183344;color:#e5f1f5;border:1px solid #315163;box-shadow:none}
+#matches .mode-switch button.is-active{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#082017;border-color:#a4ffd0}
+#matches .match-summary{color:var(--muted);font-weight:700;margin:18px 0 12px}
+#matches .match-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:start}
+#matches .match-card{min-width:0;margin:0;padding:16px}
+#matches .match-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+#matches .competition-name{color:#c6dce4;font-size:13px;font-weight:700;min-width:0}
+#matches .match-top time{color:var(--muted);font-size:12px}
+#matches .match-versus{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;padding:14px 0}
+#matches .match-versus .team{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;min-width:0;margin:0}
+#matches .match-versus .team strong{font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+#matches .match-versus .crest{width:42px;height:42px;object-fit:contain}
+#matches .match-versus .score{white-space:nowrap;font-size:22px}
+#matches .match-details{display:flex;flex-wrap:wrap;gap:7px 12px;color:var(--muted);font-size:12px;min-height:24px}
+#matches .match-card .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#matches .match-card .actions button{min-width:0;padding:11px 8px;font-size:13px;min-height:44px}
+#matches .match-card[hidden]{display:none!important}
+#matches .match-error{grid-column:1/-1}
+@media(max-width:650px){
+ #matches .schedule-filters{padding:13px;border-radius:15px}
+ #matches .date-fields{grid-template-columns:1fr;gap:0}
+ #matches .schedule-actions{grid-template-columns:1fr 1fr}
+ #matches .mode-switch{gap:6px}
+ #matches .mode-switch button{font-size:12px;line-height:1.25;padding:9px 5px}
+ #matches .match-list{grid-template-columns:1fr;gap:11px}
+ #matches .match-card{padding:14px}
+ #matches .match-versus{gap:7px}
+ #matches .match-versus .team strong{font-size:14px}
+}
+@media(max-width:360px){
+ #matches .schedule-actions,#matches .match-card .actions{grid-template-columns:1fr}
+ #matches .mode-switch button{font-size:11px}
+}
+
 </style>
 </head>
 <body>
@@ -412,31 +455,29 @@ footer{letter-spacing:.04em}
 <section id="matches" hidden>
 <h2>📅 Расписание матчей</h2>
 
-<label for="dateFrom">Дата начала:</label>
-<input type="date" id="dateFrom">
-
-<label for="dateTo">Дата окончания:</label>
-<input type="date" id="dateTo">
-
-<label for="matchCompetition">Чемпионат:</label>
-<select id="matchCompetition">
-<option value="">Все чемпионаты</option>
-</select>
-
-<div class="actions">
-<button onclick="loadMatches()">Показать матчи</button>
-<button onclick="setNextWeek()">Следующие 7 дней</button>
+<div class="schedule-filters">
+ <div class="date-fields">
+  <div><label for="dateFrom">Дата начала</label><input type="date" id="dateFrom"></div>
+  <div><label for="dateTo">Дата окончания</label><input type="date" id="dateTo"></div>
+ </div>
+ <label for="matchCompetition">Чемпионат</label>
+ <select id="matchCompetition"><option value="">Все чемпионаты</option></select>
+ <div class="actions schedule-actions">
+  <button onclick="loadMatches()">Показать матчи</button>
+  <button onclick="setNextWeek()">Следующие 7 дней</button>
+ </div>
 </div>
-
-<div class="actions" style="margin:12px 0">
-<button onclick="setMode('all')">Все матчи</button>
-<button onclick="setMode('live')">🔴 Сейчас идут</button>
-<button onclick="setMode('favorites')">⭐ Избранные</button>
+<div class="mode-switch" role="group" aria-label="Фильтр матчей">
+ <button type="button" data-mode="all" onclick="setMode('all')">Все матчи</button>
+ <button type="button" data-mode="live" onclick="setMode('live')">🔴 Сейчас идут</button>
+ <button type="button" data-mode="favorites" onclick="setMode('favorites')">⭐ Избранные</button>
 </div>
 <p id="modeLabel" class="muted">Все матчи</p>
 <label for="teamSearch">Поиск команды</label>
 <input id="teamSearch" placeholder="Название команды" oninput="filterMatches()">
-<div id="matchList" class="muted">Загрузка расписания...</div>
+<p id="matchSummary" class="match-summary" aria-live="polite">Загрузка расписания...</p>
+<div id="matchList" class="match-list" aria-live="polite"></div>
+<p id="matchFilterEmpty" class="muted" hidden></p>
 <div class="ad ad-placeholder" aria-label="Рекламное место: после списка матчей"><span>Рекламное место</span><small>Здесь может размещаться реклама спортивных партнёров</small></div>
 </section>
 
@@ -607,110 +648,106 @@ let mode="all";
 let favorites=[];
 try{favorites=JSON.parse(localStorage.getItem("fgFavorites")||"[]");if(!Array.isArray(favorites)) favorites=[];}catch(e){favorites=[];}
 function setMode(m){
- mode=m;
- $("modeLabel").textContent={all:"Все матчи",live:"Матчи сейчас",favorites:"Избранные матчи"}[m];
+ mode=["all","live","favorites"].includes(m)?m:"all";
+ $("modeLabel").textContent={all:"Все матчи",live:"Матчи сейчас",favorites:"Избранные матчи"}[mode];
+ document.querySelectorAll(".mode-switch button").forEach(button=>{
+  const active=button.dataset.mode===mode;
+  button.classList.toggle("is-active",active);
+  button.setAttribute("aria-pressed",String(active));
+ });
  filterMatches();
 }
 function toggleFavorite(key){
  favorites=favorites.includes(key)?favorites.filter(x=>x!==key):[...favorites,key];
  try{localStorage.setItem("fgFavorites",JSON.stringify(favorites));}catch(e){}
- document.querySelectorAll(".fav-button").forEach(b=>{b.textContent=favorites.includes(b.dataset.key)?"★ В избранном":"☆ В избранное";});
  filterMatches();
 }
 let requestNumber=0;
 function filterMatches(){
- const q=$("teamSearch").value.trim().toLowerCase();
- document.querySelectorAll(".match-card").forEach(el=>{el.hidden=!el.dataset.teams.toLowerCase().includes(q)||(mode==="live"&&!["IN_PLAY","PAUSED"].includes(el.dataset.status))||(mode==="favorites"&&!favorites.includes(el.dataset.key));});
+ const q=$("teamSearch").value.trim().toLocaleLowerCase("ru");
+ const cards=[...document.querySelectorAll("#matchList .match-card")];
+ let visible=0;
+ cards.forEach(el=>{
+  const teamText=(el.dataset.teams||"").toLocaleLowerCase("ru");
+  const matchesText=!q||teamText.includes(q);
+  const matchesMode=mode==="all"||(mode==="live"&&["IN_PLAY","PAUSED"].includes(el.dataset.status))||(mode==="favorites"&&favorites.includes(el.dataset.key));
+  el.hidden=!(matchesText&&matchesMode);
+  if(!el.hidden) visible++;
+  const button=el.querySelector(".fav-button");
+  if(button) button.textContent=favorites.includes(button.dataset.key)?"★ В избранном":"☆ В избранное";
+ });
+ $("matchSummary").textContent=cards.length
+  ? "Показано "+visible+" из "+cards.length+" матчей"
+  : $("matchSummary").textContent;
+ const empty=$("matchFilterEmpty");
+ empty.hidden=visible!==0||cards.length===0;
+ if(visible===0&&cards.length){
+  empty.textContent=mode==="live"?"Сейчас нет матчей в эфире в выбранном периоде.":mode==="favorites"?"В избранном пока нет матчей. Добавь матч кнопкой «В избранное».":"По этому запросу команды матчи не найдены.";
+ }
 }
 async function loadMatches(){
  const request=++requestNumber;
  const el=$("matchList");
+ const summary=$("matchSummary");
  const from=$("dateFrom").value;
  const to=$("dateTo").value;
  const competition=$("matchCompetition").value;
-
- if(!from||!to){
-  showError(el,"Выбери обе даты.");
-  return;
- }
-
- if(to<from){
-  showError(el,"Дата окончания не может быть раньше даты начала.");
-  return;
- }
-
- el.textContent="Загружаем матчи...";
-
+ $("matchFilterEmpty").hidden=true;
+ if(!from||!to){summary.textContent="Выбери обе даты.";el.replaceChildren();return;}
+ if(to<from){summary.textContent="Дата окончания не может быть раньше даты начала.";el.replaceChildren();return;}
+ summary.textContent="Загружаем матчи…";
+ el.replaceChildren();
  try{
-  let path="/api/matches?from="+encodeURIComponent(from)+
-   "&to="+encodeURIComponent(to);
-
-  if(competition){
-   path+="&competition="+encodeURIComponent(competition);
-  }
-
+  let path="/api/matches?from="+encodeURIComponent(from)+"&to="+encodeURIComponent(to);
+  if(competition) path+="&competition="+encodeURIComponent(competition);
   const data=await getData(path);
   if(request!==requestNumber) return;
-  const matches=data.matches||[];
-  lastMatches=matches;
-
+  const matches=Array.isArray(data.matches)?data.matches.filter(m=>m&&typeof m==="object"):[];
+  lastMatches=matches.slice().sort((a,b)=>new Date(a.utcDate||0)-new Date(b.utcDate||0));
   if(!matches.length){
-   showError(el,"На выбранный период матчей не найдено. Попробуй изменить даты или чемпионат.");
+   summary.textContent="На выбранный период матчей не найдено. Измени даты или чемпионат.";
    return;
   }
-
-  matches.sort((a,b)=>new Date(a.utcDate)-new Date(b.utcDate));
-
-  el.innerHTML=`
-   <p class="muted">Найдено матчей: ${matches.length}</p>
-   ${matches.map(m=>{
-    const live=["IN_PLAY","PAUSED"].includes(m.status);
-    const home=live?(m.score?.fullTime?.home??m.score?.halfTime?.home):m.score?.fullTime?.home;
-    const away=live?(m.score?.fullTime?.away??m.score?.halfTime?.away):m.score?.fullTime?.away;
-    const score=(home??"–")+" : "+(away??"–");
-
-    const date=new Date(m.utcDate);
-    const time=date.toLocaleString("ru-RU",{
-     day:"2-digit",month:"2-digit",year:"numeric",
-     hour:"2-digit",minute:"2-digit",timeZone:"Europe/Moscow"
-    });
-
-    const homeCrest=m.homeTeam?.crest;
-    const awayCrest=m.awayTeam?.crest;
-
-    return `
-     <div class="card match-card" data-status="${safe(m.status)}" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" data-teams="${safe((m.homeTeam?.name||"")+" "+(m.awayTeam?.name||""))}">
-      <div class="match-top">
-       <small>${safe(m.competition?.name)}</small>
-       ${live?`<span class="live-badge">${m.status==="PAUSED"?"Перерыв":"● LIVE"}</span>`:""}
-       <small>${safe(time)} МСК</small>
-      </div>
-      <div class="team">
-       ${homeCrest?`<img class="crest" src="${safe(homeCrest)}" alt="" loading="lazy">`:""}
-       <strong>${safe(m.homeTeam?.name)}</strong>
-      </div>
-      <div class="score">${safe(score)}</div>
-      <div class="team">
-       ${awayCrest?`<img class="crest" src="${safe(awayCrest)}" alt="" loading="lazy">`:""}
-       <strong>${safe(m.awayTeam?.name)}</strong>
-      </div>
-      <p class="muted">${m.matchday!=null?`Тур: ${safe(m.matchday)}`:"Тур не указан"}</p>
-      <p class="status">Статус: ${safe(statusNames[m.status]||m.status)}</p>
-      ${["SCHEDULED","TIMED"].includes(m.status)?`<p class="countdown" data-kickoff="${safe(m.utcDate)}"></p>`:""}
-      <div class="actions"><button data-index="${matches.indexOf(m)}" onclick="showViewing(Number(this.dataset.index))">📺 Где смотреть</button><button class="fav-button" data-key="${safe(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))}" onclick="toggleFavorite(this.dataset.key)">${favorites.includes(String(m.id??(m.homeTeam?.name+"|"+m.awayTeam?.name+"|"+m.utcDate)))?"★ В избранном":"☆ В избранное"}</button></div>
+  el.innerHTML=lastMatches.map((m,index)=>{
+   const status=String(m.status||"UNKNOWN");
+   const live=["IN_PLAY","PAUSED"].includes(status);
+   const home=live?(m.score?.fullTime?.home??m.score?.halfTime?.home):m.score?.fullTime?.home;
+   const away=live?(m.score?.fullTime?.away??m.score?.halfTime?.away):m.score?.fullTime?.away;
+   const score=(home??"–")+" : "+(away??"–");
+   const date=new Date(m.utcDate);
+   const time=Number.isNaN(date.getTime())?"Время уточняется":date.toLocaleString("ru-RU",{
+    day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Moscow"
+   })+" МСК";
+   const key=String(m.id??((m.homeTeam?.name||"")+"|"+(m.awayTeam?.name||"")+"|"+(m.utcDate||"")));
+   const teams=(m.homeTeam?.name||"Команда 1")+" "+(m.awayTeam?.name||"Команда 2");
+   const crest=(url)=>{try{const u=new URL(url);return u.protocol==="https:"?u.href:"";}catch(e){return "";}};
+   const homeCrest=crest(m.homeTeam?.crest),awayCrest=crest(m.awayTeam?.crest);
+   return `
+    <article class="card match-card" data-status="${safe(status)}" data-key="${safe(key)}" data-teams="${safe(teams)}">
+     <div class="match-top"><span class="competition-name">${safe(m.competition?.name||"Футбольный матч")}</span>
+      ${live?`<span class="live-badge">${status==="PAUSED"?"ПЕРЕРЫВ":"● LIVE"}</span>`:""}
+      <time>${safe(time)}</time>
      </div>
-    `;
-   }).join("")}
-  `;
-
+     <div class="match-versus">
+      <div class="team">${homeCrest?`<img class="crest" src="${safe(homeCrest)}" alt="" loading="lazy">`:""}<strong>${safe(m.homeTeam?.name||"Команда 1")}</strong></div>
+      <div class="score">${safe(score)}</div>
+      <div class="team">${awayCrest?`<img class="crest" src="${safe(awayCrest)}" alt="" loading="lazy">`:""}<strong>${safe(m.awayTeam?.name||"Команда 2")}</strong></div>
+     </div>
+     <div class="match-details"><span>${safe(statusNames[status]||"Статус уточняется")}</span>${m.matchday!=null?`<span>Тур: ${safe(m.matchday)}</span>`:""}
+      ${["SCHEDULED","TIMED"].includes(status)&&m.utcDate?`<span class="countdown" data-kickoff="${safe(m.utcDate)}"></span>`:""}
+     </div>
+     <div class="actions"><button type="button" data-index="${index}" onclick="showViewing(Number(this.dataset.index))">📺 Где смотреть</button>
+      <button type="button" class="fav-button" data-key="${safe(key)}" onclick="toggleFavorite(this.dataset.key)">${favorites.includes(key)?"★ В избранном":"☆ В избранное"}</button></div>
+    </article>`;
+  }).join("");
   filterMatches();
   updateCountdowns();
  }catch(error){
   if(request!==requestNumber) return;
-  showError(el,"Не удалось загрузить матчи. Проверь подключение к API.");
+  summary.textContent="Не удалось загрузить матчи. Проверь подключение и попробуй ещё раз.";
+  el.innerHTML='<div class="card match-error">Сервис расписания временно не ответил. Нажми «Показать матчи», чтобы повторить загрузку.</div>';
  }
 }
-
 function showViewing(index){
  const m=lastMatches[index];
  if(!m) return;
