@@ -2,6 +2,21 @@ import json
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from html.parser import HTMLParser
+
+class PlainText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+    def handle_data(self, data):
+        self.parts.append(data)
+
+def excerpt(value):
+    parser = PlainText()
+    parser.feed(value or '')
+    text = ' '.join(' '.join(parser.parts).split())
+    return text[:200].rsplit(' ', 1)[0] + '…' if len(text) > 200 else text
+
 from urllib.parse import urlparse
 
 # Try multiple feeds so one unavailable provider does not block the site.
@@ -21,7 +36,7 @@ for url in feeds:
             link = item.findtext("link", "").strip()
             source = item.findtext("source", "").strip() or urlparse(link).netloc
             if title and urlparse(link).scheme == "https":
-                items.append({"title": title, "url": link, "source": source, "date": item.findtext("pubDate", "")})
+                items.append({"title": title, "url": link, "source": source, "date": item.findtext("pubDate", ""), "summary": excerpt(item.findtext("description", ""))})
         if items:
             break
     except Exception as exc:
