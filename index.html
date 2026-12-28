@@ -506,6 +506,13 @@ nav button{font-weight:750}
 .home-daily-challenge .card-kicker{color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.1em}
 .home-daily-challenge h2{margin-top:8px}
 .home-daily-challenge #homeDailyRiddle{font-size:18px;font-weight:750;color:#f2f7f8}
+
+.personal-rank-card{border-color:rgba(112,240,162,.42);background:linear-gradient(125deg,rgba(23,61,51,.9),rgba(16,34,48,.98))}
+.personal-rank-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:20px;font-weight:850}
+.personal-rank-line>span{color:var(--accent)}
+.personal-rank-line strong{font-size:15px;color:#dce9ee}
+.rank-track{height:12px;overflow:hidden;border-radius:20px;background:#263f4b;border:1px solid #3c5965}
+#quizRankFill{height:100%;width:0;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:20px;transition:width .25s ease}
 </style>
 </head>
 <body>
@@ -672,6 +679,12 @@ nav button{font-weight:750}
   <article class="fun-stat"><span>🔥</span><strong id="quizStreak">0</strong><small>Дней подряд</small></article>
   <article class="fun-stat"><span>⚽</span><strong id="quizPlayed">0</strong><small>Дней с викториной</small></article>
  </div>
+ <article class="card personal-rank-card">
+  <div class="card-kicker">ТВОЙ ЛИЧНЫЙ РЕЙТИНГ</div>
+  <div class="personal-rank-line"><span id="quizRankName">Новичок</span><strong><span id="quizRankPoints">0</span> очков</strong></div>
+  <div class="rank-track"><div id="quizRankFill"></div></div>
+  <p id="quizRankNext" class="muted">Ответь правильно на вопросы, чтобы подняться в рейтинге.</p>
+ </article>
  <div class="fun-grid">
   <article class="card quiz-card">
    <div class="card-kicker">ЕЖЕДНЕВНАЯ ВИКТОРИНА · 20 ВОПРОСОВ</div>
@@ -1266,8 +1279,26 @@ function renderHomeDailyRiddle(){
 
 function readQuizStats(){try{return JSON.parse(localStorage.getItem("fgQuizStats")||"{}")||{};}catch(e){return {};}}
 function writeQuizStats(data){try{localStorage.setItem("fgQuizStats",JSON.stringify(data));}catch(e){}}
+
+function updateQuizRank(stats){
+ const points=Math.max(0,Number(stats.correct)||0);
+ const ranks=[
+  {name:"Новичок",min:0,next:20},
+  {name:"Любитель",min:20,next:50},
+  {name:"Знаток",min:50,next:100},
+  {name:"Эксперт",min:100,next:200},
+  {name:"Легенда",min:200,next:200}
+ ];
+ const rank=ranks.find(item=>points<item.next)||ranks[ranks.length-1];
+ $("quizRankName").textContent=rank.name;
+ $("quizRankPoints").textContent=points;
+ const progress=rank.next===rank.min?100:Math.min(100,Math.max(0,((points-rank.min)/(rank.next-rank.min))*100));
+ $("quizRankFill").style.width=progress+"%";
+ $("quizRankNext").textContent=rank.name==="Легенда"?"Высшее звание достигнуто! Отличный результат.":"До звания «"+ranks[ranks.indexOf(rank)+1].name+"» осталось "+(rank.next-points)+" правильных ответов.";
+}
 function renderFanZone(){
  const stats=readQuizStats();
+ updateQuizRank(stats);
  $("quizBest").textContent=Number(stats.correct||0);
  $("quizPlayed").textContent=Number(stats.played||0);
  $("quizStreak").textContent=Number(stats.streak||0);
@@ -1312,7 +1343,7 @@ function nextDailyQuiz(){
  stats.played=Number(stats.played||0)+1;stats.correct=Number(stats.correct||0)+quizRoundCorrect;
  stats.streak=stats.lastDate===yesterday?Number(stats.streak||0)+1:1;
  stats.lastDate=today;stats.lastCorrect=quizRoundCorrect>=Math.ceil(dailyQuestions.length/2);
- stats.lastRoundScore=quizRoundCorrect;writeQuizStats(stats);quizRoundDone=true;
+ stats.lastRoundScore=quizRoundCorrect;writeQuizStats(stats);updateQuizRank(stats);quizRoundDone=true;
  $("quizBest").textContent=stats.correct;$("quizPlayed").textContent=stats.played;$("quizStreak").textContent=stats.streak;
  $("achievementFill").style.width=Math.min(100,(Number(stats.correct||0)/20)*100)+"%";
  $("achievementText").textContent=stats.correct>=20?"Достижение открыто: Футбольный знаток!":"До достижения «Футбольный знаток»: "+Math.max(0,20-stats.correct)+" верных ответов.";
