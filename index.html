@@ -501,6 +501,11 @@ nav button{font-weight:750}
 .share-status{min-height:1.5em;margin:8px 0 0;color:#c9f5d9;font-size:13px}
 .share-button{background:#183344;color:#e5f1f5;border:1px solid #6b9b84;box-shadow:none}
 .share-button:hover{background:#24533f}
+
+.home-daily-challenge{border-color:rgba(112,240,162,.42);background:linear-gradient(125deg,rgba(24,66,54,.96),rgba(16,34,48,.98))}
+.home-daily-challenge .card-kicker{color:var(--accent);font-size:11px;font-weight:850;letter-spacing:.1em}
+.home-daily-challenge h2{margin-top:8px}
+.home-daily-challenge #homeDailyRiddle{font-size:18px;font-weight:750;color:#f2f7f8}
 </style>
 </head>
 <body>
@@ -538,6 +543,13 @@ nav button{font-weight:750}
 <p id="shareStatus" class="share-status" role="status" aria-live="polite"></p>
 </div>
 
+<div class="card home-daily-challenge">
+ <div class="card-kicker">ЗАДАНИЕ ДНЯ · ОБНОВЛЯЕТСЯ ЕЖЕДНЕВНО</div>
+ <h2>🧠 Футбольная загадка дня</h2>
+ <p id="homeDailyRiddle">Загружаем загадку дня...</p>
+ <p class="muted">Угадай клуб и проверь свой ответ в фан-зоне.</p>
+ <div class="actions"><button type="button" onclick="go('fun')">Ответить в фан-зоне</button></div>
+</div>
 <div class="card daily-matches">
 <h2>⚽ Матчи сегодня</h2>
 <p class="muted">Расписание на сегодня по московскому времени.</p>
@@ -1245,6 +1257,13 @@ const riddles=[
  {q:"Я лондонский клуб, играю на «Эмирейтс» и известен прозвищем «канониры». Кто я?",a:"Арсенал"}
 ];
 const quizDate=()=>formatDate(new Date());
+function renderHomeDailyRiddle(){
+ const target=$("homeDailyRiddle");
+ if(!target||!Array.isArray(riddles)||!riddles.length)return;
+ const day=Math.floor(new Date(quizDate()+"T12:00:00+03:00").getTime()/86400000);
+ target.textContent=riddles[((day%riddles.length)+riddles.length)%riddles.length].q;
+}
+
 function readQuizStats(){try{return JSON.parse(localStorage.getItem("fgQuizStats")||"{}")||{};}catch(e){return {};}}
 function writeQuizStats(data){try{localStorage.setItem("fgQuizStats",JSON.stringify(data));}catch(e){}}
 function renderFanZone(){
@@ -1308,6 +1327,7 @@ function nextRiddle(){
  $("riddleText").textContent=r.q;$("riddleAnswer").dataset.answer=r.a;$("riddleAnswer").textContent="";
 }
 
+renderHomeDailyRiddle();
 loadNewsFeed();
 setInterval(updateCountdowns,15000);
 const today=formatDate(new Date());
