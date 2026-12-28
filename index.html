@@ -410,7 +410,6 @@ footer{letter-spacing:.04em}
 <button onclick="go('tables')">📊 Таблицы</button>
 <button onclick="openMatches('favorites')">⭐ Избранное</button>
 <button onclick="go('news')">📰 Новости</button>
-<button onclick="go('premium')">Premium</button>
 </nav>
 
 <main>
@@ -511,14 +510,6 @@ footer{letter-spacing:.04em}
 <p class="muted">Читайте краткие новости прямо на нашем сайте, без перехода на другие страницы.</p>
 <div class="card"><h3>Последние заголовки</h3><div id="newsFeed" aria-live="polite">Загрузка новостей...</div></div>
 </section>
-<section id="premium" hidden>
-<h2>⭐ Football Game Premium</h2>
-<div class="card">
-<h3>Дополнительные возможности</h3>
-<p>Просмотр сайта без рекламы и дополнительные функции.</p>
-<p class="muted">Подписка скоро будет доступна.</p>
-</div>
-</section>
 
 <div class="ad">Место для рекламы</div>
 <footer>© 2026 Football Game</footer>
@@ -528,7 +519,7 @@ footer{letter-spacing:.04em}
 "use strict";
 
 const API="https://football-game-api.r6wz46hwnp-369.workers.dev";
-const sections=["home","matches","leagues","live","premium","tables","news"];
+const sections=["home","matches","leagues","live","tables","news"];
 
 const $=id=>document.getElementById(id);
 
