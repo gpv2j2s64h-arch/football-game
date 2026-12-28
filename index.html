@@ -801,11 +801,18 @@ async function loadNewsFeed(){
   if(!Array.isArray(items)||!items.length) items=JSON.parse(document.getElementById("embeddedNews").textContent||"[]");
   el.replaceChildren();
   if(!Array.isArray(items)||!items.length){el.textContent="Новости пока не обновлены. Загляни позже.";return;}
+  const normalize=s=>String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[^a-zа-я0-9]+/g," ").trim();
+  const seen=new Set();
   for(const item of items){
    if(!item||typeof item.title!=="string")continue;
+   const sourceName=normalize(item.source);
+   const clean=s=>{let n=normalize(s);if(sourceName&&n.endsWith(" "+sourceName))n=n.slice(0,-sourceName.length).trim();return n;};
+   const key=clean(item.title);
+   if(!key||seen.has(key))continue;
+   seen.add(key);
    const row=document.createElement("article");row.className="card";
    const title=document.createElement("h3");title.textContent=item.title;row.append(title);
-   if(typeof item.summary==="string"&&item.summary.trim()&&item.summary.trim()!==item.title.trim()){
+   if(typeof item.summary==="string"&&item.summary.trim()&&clean(item.summary)!==key && clean(item.summary)!==""){
     const summary=document.createElement("p");summary.textContent=item.summary;row.append(summary);
    }
    const source=document.createElement("small");source.textContent=[item.source,item.date?new Date(item.date).toLocaleDateString("ru-RU"):""].filter(Boolean).join(" · ");row.append(source);
