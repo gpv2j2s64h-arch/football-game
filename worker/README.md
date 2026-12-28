@@ -11,6 +11,17 @@ This Worker is designed to replace the API currently used by the GitHub Pages fr
 
 The response shapes are the football-data.org v4 response shapes already consumed by `index.html`.
 
+## Local checks
+
+Run the built-in Node.js tests and syntax checks from this directory:
+
+```sh
+npm run check
+npm test
+```
+
+GitHub Actions runs the same checks for changes to the Worker.
+
 ## Secret
 
 The API key must be stored as a Cloudflare Worker secret, never in the frontend or this repository:
@@ -27,7 +38,7 @@ From this directory, after authenticating Wrangler with the correct Cloudflare a
 npx wrangler deploy
 ```
 
-Alternatively, run the GitHub Actions workflow **Deploy Football Game API** manually after adding the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The Worker secret `FOOTBALL_API_KEY` must still be configured in Cloudflare before the API can return football data.\n\nThen update the frontend API base URL only after the Worker has been deployed and its routes have been tested.
+Then update the frontend API base URL only after the Worker has been deployed and its routes have been tested.
 
 ## Security and operations
 
