@@ -449,6 +449,15 @@ nav button{font-weight:750}
 }
 #pitchGame{touch-action:none}
 
+
+/* Поиск по футбольным новостям */
+.news-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;margin:14px 0}
+.news-tools input{margin:0;min-height:50px}
+.news-tools #newsCount{font-size:13px;white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#newsFeed .news-card[hidden]{display:none!important}
+@media(max-width:520px){.news-tools{grid-template-columns:1fr}.news-tools #newsCount{white-space:normal}}
+
 </style>
 </head>
 <body>
@@ -569,8 +578,9 @@ nav button{font-weight:750}
 <button onclick="go('leagues')">Выбрать чемпионат</button></section>
 <section id="news" hidden>
 <h2>📰 Футбольные новости</h2>
-<p class="muted">Читайте краткие новости прямо на нашем сайте, без перехода на другие страницы.</p>
-<div class="card"><h3>Последние заголовки</h3><div id="newsFeed" aria-live="polite">Загрузка новостей...</div></div>
+<p class="muted">Читайте краткие новости прямо на нашем сайте. Ищите публикации по командам, игрокам и турнирам.</p>
+<div class="news-tools"><label class="sr-only" for="newsSearch">Поиск по новостям</label><input id="newsSearch" type="search" placeholder="🔎 Найти новость, команду или игрока" autocomplete="off"><span id="newsCount" class="muted" aria-live="polite">Загрузка новостей...</span></div>
+<div class="card"><h3>Последние заголовки</h3><p id="newsEmpty" class="muted" hidden>По этому запросу ничего не найдено. Попробуй другое слово.</p><div id="newsFeed" aria-live="polite">Загрузка новостей...</div></div>
 </section>
 
 <section id="fun" hidden>
@@ -975,6 +985,19 @@ async function loadNewsFeed(){
    el.append(row);
   }
   if(!el.children.length)el.textContent="Новости пока недоступны.";
+  const search=$("newsSearch"),count=$("newsCount"),empty=$("newsEmpty");
+  const applyNewsSearch=()=>{
+   const query=norm(search?.value||"");
+   let visible=0;
+   el.querySelectorAll(".news-card").forEach(card=>{
+    const match=!query||norm(card.textContent).includes(query);
+    card.hidden=!match;if(match)visible++;
+   });
+   if(count)count.textContent=query?"Найдено: "+visible:"Всего новостей: "+el.querySelectorAll(".news-card").length;
+   if(empty)empty.hidden=visible!==0;
+  };
+  if(search&&!search.dataset.bound){search.addEventListener("input",applyNewsSearch);search.dataset.bound="1";}
+  applyNewsSearch();
  }catch(e){el.textContent="Не удалось загрузить ленту. Попробуй позже.";}
 }
 
