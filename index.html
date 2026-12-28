@@ -1001,7 +1001,7 @@ function renderFanZone(){
  $("quizPlayed").textContent=Number(stats.played||0);
  $("quizStreak").textContent=Number(stats.streak||0);
  const done=stats.lastDate===quizDate();
- if(done){quizRoundDone=true;quizRoundIndex=dailyQuestions.length;}
+ if(done){quizRoundDone=true;quizRoundIndex=dailyQuestions.length;quizRoundCorrect=Number(stats.lastRoundScore||0);}
  else{quizRoundDone=false;quizRoundIndex=0;quizRoundCorrect=0;quizRoundAnswered=false;}
  renderQuizQuestion(done);
  $("achievementFill").style.width=Math.min(100,(Number(stats.correct||0)/20)*100)+"%";
