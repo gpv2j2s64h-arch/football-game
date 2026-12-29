@@ -1646,9 +1646,14 @@ async function shareQuizResult(){
   const field=document.createElement("textarea");field.value=message+url;field.setAttribute("readonly","");field.style.position="fixed";field.style.opacity="0";document.body.append(field);field.select();const copied=document.execCommand("copy");field.remove();status.textContent=copied?"Результат и ссылка скопированы.":"Скопируй результат: "+message+url;
  }catch(e){status.textContent="Скопируй результат: "+message+url;}
 }
+function dailyQuestionAt(index){
+ const dayNumber=Math.floor(new Date(quizDate()+"T12:00:00+03:00").getTime()/86400000);
+ const offset=((dayNumber%dailyQuestions.length)+dailyQuestions.length)%dailyQuestions.length;
+ return dailyQuestions[(index+offset)%dailyQuestions.length];
+}
 function renderQuizQuestion(completedToday=false){
  $("quizShare").hidden=!(quizRoundDone||completedToday);
- const q=dailyQuestions[quizRoundIndex];
+ const q=dailyQuestionAt(quizRoundIndex);
  $("quizOptions").replaceChildren();
  if(quizRoundDone||!q){
   $("quizQuestion").textContent="Раунд завершён! Твой результат: "+quizRoundCorrect+" из "+dailyQuestions.length+".";
@@ -1665,7 +1670,7 @@ function renderQuizQuestion(completedToday=false){
 }
 function answerDailyQuiz(index){
  if(quizRoundAnswered||quizRoundDone)return;
- const q=dailyQuestions[quizRoundIndex],correct=index===q.a;
+ const q=dailyQuestionAt(quizRoundIndex),correct=index===q.a;
  quizRoundAnswered=true;if(correct)quizRoundCorrect++;
  document.querySelectorAll(".quiz-option").forEach((button,i)=>{button.disabled=true;if(i===q.a)button.classList.add("correct");else if(i===index)button.classList.add("incorrect");});
  $("quizFeedback").textContent=(correct?"Правильно! ":"Не совсем. ")+q.why;
