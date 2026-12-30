@@ -20,6 +20,10 @@ def excerpt(value):
 from urllib.parse import urlparse
 import re
 
+def title_key(value):
+    """Normalize a headline so feed variants do not create duplicate cards."""
+    return re.sub(r"[^\\w]+", " ", value.lower().replace("ё", "е")).strip()
+
 def image_url(item):
     candidates = []
     for tag in (
@@ -65,6 +69,7 @@ feeds = [
     "https://www.espn.com/espn/rss/soccer/news",
 ]
 items = []
+seen_titles = set()
 for url in feeds:
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 FootballGameNews/1.0"})
@@ -74,7 +79,9 @@ for url in feeds:
             title = item.findtext("title", "").strip()
             link = item.findtext("link", "").strip()
             source = item.findtext("source", "").strip() or urlparse(link).netloc
-            if title and urlparse(link).scheme == "https":
+            key = title_key(title)
+            if title and key not in seen_titles and urlparse(link).scheme == "https":
+                seen_titles.add(key)
                 items.append({"title": title, "url": link, "source": source, "date": item.findtext("pubDate", ""), "summary": clean_summary(item.findtext("description", ""), title, source), "image": image_url(item)})
         if items:
             break
