@@ -22,7 +22,7 @@ import re
 
 def title_key(value):
     """Normalize a headline so feed variants do not create duplicate cards."""
-    return re.sub(r"[^\\w]+", " ", value.lower().replace("ё", "е")).strip()
+    return re.sub(r"[^\w]+", " ", value.lower().replace("ё", "е")).strip()
 
 def image_url(item):
     candidates = []
