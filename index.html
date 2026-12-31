@@ -448,6 +448,8 @@ nav button{font-weight:750}
 .quiz-option.incorrect{background:#4b2930;color:#ffd9df;border-color:#d97886}
 .quiz-option:disabled{opacity:1}
 .quiz-feedback{min-height:25px;color:#bdebd0;font-weight:650}
+.quiz-progress-track{height:9px;margin:14px 0 17px;overflow:hidden;border-radius:20px;background:#203947;border:1px solid #3c5965}
+#quizProgressFill{height:100%;width:0;background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:20px;transition:width .25s ease}
 .quiz-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px}
 .quiz-footer button{padding:9px 12px}
 .riddle-card{display:flex;flex-direction:column}
@@ -957,6 +959,7 @@ footer{color:#9fb4b7}
  <div class="fun-grid">
   <article class="card quiz-card">
    <div class="card-kicker">ЕЖЕДНЕВНАЯ ВИКТОРИНА · 20 ВОПРОСОВ</div>
+   <div class="quiz-progress-track" id="quizProgressTrack" role="progressbar" aria-label="Прогресс ежедневной викторины" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0"><div id="quizProgressFill"></div></div>
    <h3 id="quizQuestion">Загружаем вопрос…</h3>
    <div id="quizOptions" class="quiz-options"></div>
    <p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p>
@@ -1651,8 +1654,16 @@ function dailyQuestionAt(index){
  const offset=((dayNumber%dailyQuestions.length)+dailyQuestions.length)%dailyQuestions.length;
  return dailyQuestions[(index+offset)%dailyQuestions.length];
 }
+function updateQuizProgressBar(completed=false){
+ const total=dailyQuestions.length,answered=completed?total:quizRoundIndex+(quizRoundAnswered?1:0);
+ const percent=total?Math.min(100,Math.max(0,(answered/total)*100)):0;
+ $("quizProgressFill").style.width=percent+"%";
+ $("quizProgressTrack").setAttribute("aria-valuemax",String(total));
+ $("quizProgressTrack").setAttribute("aria-valuenow",String(answered));
+}
 function renderQuizQuestion(completedToday=false){
  $("quizShare").hidden=!(quizRoundDone||completedToday);
+ updateQuizProgressBar(quizRoundDone||completedToday);
  const q=dailyQuestionAt(quizRoundIndex);
  $("quizOptions").replaceChildren();
  if(quizRoundDone||!q){
@@ -1674,6 +1685,7 @@ function answerDailyQuiz(index){
  quizRoundAnswered=true;if(correct)quizRoundCorrect++;
  document.querySelectorAll(".quiz-option").forEach((button,i)=>{button.disabled=true;if(i===q.a)button.classList.add("correct");else if(i===index)button.classList.add("incorrect");});
  $("quizFeedback").textContent=(correct?"Правильно! ":"Не совсем. ")+q.why;
+ updateQuizProgressBar();
  $("quizProgress").textContent="Вопрос "+(quizRoundIndex+1)+" из "+dailyQuestions.length+" · Верных: "+quizRoundCorrect;
  $("quizNext").hidden=false;$("quizNext").textContent=quizRoundIndex===dailyQuestions.length-1?"Завершить раунд":"Следующий вопрос";
 }
