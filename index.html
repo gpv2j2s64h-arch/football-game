@@ -1502,8 +1502,14 @@ async function loadNewsFeed(){
   let articleIndex=0;
   for(const item of items){
    if(!item||typeof item.title!=="string")continue;
-   const source=String(item.source||"").trim();let headline=item.title.trim();
-   if(source)for(const sep of [" - "," — "," – "])if(headline.toLowerCase().endsWith((sep+source).toLowerCase())){headline=headline.slice(0,-(sep+source).length).trim();break;}
+   const rawSource=String(item.source||"").trim();
+   let source=rawSource;
+   try{const u=new URL(rawSource);if(u.protocol==="https:"||u.protocol==="http:")source=u.hostname.replace(/^www\./,"");}catch(e){}
+   let headline=item.title.trim();
+   for(const suffix of [...new Set([rawSource,source,source.replace(/\.[a-z]{2,}$/i,"")])]){
+    if(!suffix)continue;
+    for(const sep of [" - "," — "," – "])if(headline.toLowerCase().endsWith((sep+suffix).toLowerCase())){headline=headline.slice(0,-(sep+suffix).length).trim();break;}
+   }
    const key=norm(headline);if(!key||seen.has(key))continue;seen.add(key);
    const featured=articleIndex===0;articleIndex++;
    const row=document.createElement("article");row.className="card news-card"+(featured?" featured-news":"");
