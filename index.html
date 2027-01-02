@@ -1049,7 +1049,12 @@ function resetGame(){goals=0;shots=0;$("gameResult").textContent="Готов к 
 function go(id, updateHistory=true){
  if(!sections.includes(id)) id="home";
  if(updateHistory && location.hash!=="#"+id) history.pushState(null,"","#"+id);
- document.querySelectorAll("#siteMenu button").forEach(b=>b.removeAttribute("aria-current"));
+ document.querySelectorAll("#siteMenu button").forEach(button=>{
+  const action=button.getAttribute("onclick")||"";
+  const active=action===`go('${id}')` || (id==="matches" && action==="openMatches('live')" && $("matchMode")?.value==="live");
+  if(active)button.setAttribute("aria-current","page");
+  else button.removeAttribute("aria-current");
+ });
  if(window.matchMedia("(max-width:650px)").matches){$("siteMenu").hidden=true;$("menuToggle").setAttribute("aria-expanded","false");}
  sections.forEach(name=>$(name).hidden=name!==id);
  window.scrollTo(0,0);
@@ -1063,7 +1068,6 @@ function restoreSection(){
  const id=location.hash.slice(1);
  go(sections.includes(id)?id:"home",false);
 }
-window.addEventListener("popstate",restoreSection);
 window.addEventListener("hashchange",restoreSection);
 
 async function getData(path){
