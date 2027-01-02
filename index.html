@@ -1051,7 +1051,8 @@ function go(id, updateHistory=true){
  if(updateHistory && location.hash!=="#"+id) history.pushState(null,"","#"+id);
  document.querySelectorAll("#siteMenu button").forEach(button=>{
   const action=button.getAttribute("onclick")||"";
-  const active=action===`go('${id}')` || (id==="matches" && action==="openMatches('live')" && $("matchMode")?.value==="live");
+  const active=(action===`go('${id}')` && !(id==="matches" && (mode==="live" || mode==="favorites"))) ||
+   (id==="matches" && action===`openMatches('${mode}')`);
   if(active)button.setAttribute("aria-current","page");
   else button.removeAttribute("aria-current");
  });
