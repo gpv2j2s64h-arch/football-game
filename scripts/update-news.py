@@ -20,6 +20,10 @@ def excerpt(value):
 from urllib.parse import urlparse
 import re
 
+def clean_title(value):
+    """Remove a source URL accidentally appended to an RSS headline."""
+    return re.sub(r"\s+[-–—]\s+https?://[^\s]+\s*$", "", value or "").strip()
+
 def title_key(value):
     """Normalize a headline so feed variants do not create duplicate cards."""
     return re.sub(r"[^\w]+", " ", value.lower().replace("ё", "е")).strip()
@@ -76,7 +80,7 @@ for url in feeds:
         with urllib.request.urlopen(req, timeout=30) as response:
             root = ET.fromstring(response.read())
         for item in root.findall("./channel/item")[:12]:
-            title = item.findtext("title", "").strip()
+            title = clean_title(item.findtext("title", "").strip())
             link = item.findtext("link", "").strip()
             source = item.findtext("source", "").strip() or urlparse(link).netloc
             key = title_key(title)
